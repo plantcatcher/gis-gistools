@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================
+   浅色专业工具风 · 白底 + 品牌青克制点缀
+   换肤机制：组件用 slate/brand 浅色类；
+   这里既给浅色基底，也反向把残留的暗色专属类
+   强制映射回浅色，免去逐个改 40+ 组件文件。
+   ======================================== */
+
+:root {
+  --bg-base: #ffffff;
+  --bg-sub: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --border-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-hover: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --brand: #0891b2;
+  --brand-strong: #0e7490;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 极淡网格底纹，暗示坐标/地图，不炫 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center center;
+  pointer-events: none;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* 卡片 */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-default);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .card-tech {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-default);
+    border-radius: 0.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .card-tech::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 2rem;
+    right: 2rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-default), transparent);
+  }
+
+  /* 主按钮 */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition;
+    background: var(--brand);
+    color: #ffffff;
+    border-radius: 0.5rem;
+  }
+
+  .btn-primary:hover {
+    background: #06b6d4;
+  }
+
+  .btn-primary:disabled {
+    @apply opacity-50;
+  }
+
+  /* 输入框 */
+  .input-field {
+    @apply w-full px-3 py-2 text-sm transition;
+    background: #ffffff;
+    border: 1px solid var(--border-default);
+    border-radius: 0.5rem;
+    color: var(--text-primary);
+  }
+
+  .input-field:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+    outline: none;
+  }
+
+  .input-field::placeholder {
+    color: var(--text-dim);
+  }
+}
+
+/* ========================================
+   反向覆盖：把组件里直接写的暗色专属类映射为浅色
+   ======================================== */
+
+main {
+  /* 亮字（暗色主题下白字）→ 深字，否则白底上隐形 */
+  .text-slate-100 { color: var(--text-primary) !important; }
+  .text-slate-300 { color: var(--text-secondary) !important; }
+
+  /* 强调色（暗色下的亮青/亮绿等）→ 深可读青/绿 */
+  .text-cyan-300,
+  .text-cyan-400 { color: var(--brand) !important; }
+  .text-emerald-300,
+  .text-emerald-400 { color: #059669 !important; }
+  .text-sky-300,
+  .text-sky-400 { color: #0284c7 !important; }
+  .text-amber-300,
+  .text-amber-400 { color: #d97706 !important; }
+
+  .hover\:text-cyan-300:hover,
+  .hover\:text-cyan-400:hover { color: var(--brand) !important; }
+
+  /* 深空背景 → 浅灰面板 */
+  .bg-space-990,
+  .bg-space-980,
+  .bg-space-950 { background-color: var(--bg-sub) !important; }
+  .bg-space-900 { background-color: var(--bg-elevated) !important; }
+  .bg-space-800 { background-color: #e2e8f0 !important; }
+
+  /* 渐变（深空）→ 浅色渐变 */
+  .from-space-990,
+  .from-space-950,
+  .from-space-980 {
+    --tw-gradient-from: #f8fafc !important;
+    --tw-gradient-to: rgba(248, 250, 252, 0) !important;
+    --tw-gradient-stops: #f8fafc, rgba(248, 250, 252, 0) !important;
+  }
+  .via-space-950,
+  .via-space-990,
+  .via-space-980 {
+    --tw-gradient-stops: #f8fafc, #f1f5f9, rgba(248, 250, 252, 0) !important;
+  }
+  .to-space-990,
+  .to-space-950 {
+    --tw-gradient-to: rgba(248, 250, 252, 0) !important;
+  }
+  .from-cyan-500\/5 {
+    --tw-gradient-from: rgba(8, 145, 178, 0.05) !important;
+    --tw-gradient-to: rgba(8, 145, 178, 0) !important;
+    --tw-gradient-stops: rgba(8, 145, 178, 0.05), rgba(8, 145, 178, 0) !important;
+  }
+  .from-cyan-500\/10 {
+    --tw-gradient-from: rgba(8, 145, 178, 0.1) !important;
+    --tw-gradient-to: rgba(8, 145, 178, 0) !important;
+    --tw-gradient-stops: rgba(8, 145, 178, 0.1), rgba(8, 145, 178, 0) !important;
+  }
+  .from-cyan-500\/20 {
+    --tw-gradient-from: rgba(8, 145, 178, 0.2) !important;
+    --tw-gradient-to: rgba(8, 145, 178, 0) !important;
+    --tw-gradient-stops: rgba(8, 145, 178, 0.2), rgba(8, 145, 178, 0) !important;
+  }
+
+  /* 青色边框 → 浅灰边框 */
+  .border-cyan-500\/10,
+  .border-cyan-500\/15,
+  .border-cyan-500\/20,
+  .border-cyan-500\/30 { border-color: var(--border-default) !important; }
+  .border-cyan-400\/40,
+  .border-cyan-400\/30 { border-color: var(--border-hover) !important; }
+
+  /* 标签/卡片底（青/绿/天/琥珀）→ 淡对应色，保留一点品类色感 */
+  .bg-cyan-500\/10 { background-color: rgba(8, 145, 178, 0.08) !important; }
+  .bg-cyan-500\/5 { background-color: rgba(8, 145, 178, 0.05) !important; }
+  .bg-cyan-500\/20 { background-color: rgba(8, 145, 178, 0.12) !important; }
+  .bg-emerald-500\/10 { background-color: rgba(5, 150, 105, 0.08) !important; }
+  .bg-emerald-500\/5 { background-color: rgba(5, 150, 105, 0.05) !important; }
+  .bg-sky-500\/10 { background-color: rgba(2, 132, 199, 0.08) !important; }
+  .bg-sky-500\/5 { background-color: rgba(2, 132, 199, 0.05) !important; }
+  .bg-amber-500\/10 { background-color: rgba(217, 119, 6, 0.08) !important; }
+  .bg-amber-500\/5 { background-color: rgba(217, 119, 6, 0.05) !important; }
+
+  /* 辉光点 → 品牌青 */
+  .animate-glow-pulse { color: var(--brand) !important; }
+
+  /* 卡片 hover：去青色辉光，改浅灰浮起 */
+  .card-tech:hover {
+    border-color: var(--border-hover) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
+    transform: translateY(-2px);
+  }
+  .shadow-\[0_0_30px_rgba\(34\2c 211\2c 238\2c 0\.08\)\] { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important; }
+  .shadow-\[0_0_40px_rgba\(34\2c 211\2c 238\2c 0\.12\)\] { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important; }
+
+  /* 内容区浅色 */
+  .prose-custom code {
+    background: rgba(8, 145, 178, 0.08) !important;
+    color: var(--brand) !important;
+  }
+
+  details {
+    background: var(--bg-panel) !important;
+    border-color: var(--border-default) !important;
+  }
+
+  details summary {
+    color: var(--text-secondary) !important;
+  }
+
+  /* 表单控件浅色 */
+  select {
+    background-color: #ffffff !important;
+    color: var(--text-primary) !important;
+  }
+
+  select option {
+    background-color: #ffffff !important;
+    color: var(--text-primary) !important;
+  }
+
+  textarea {
+    background-color: #ffffff !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-default) !important;
+  }
+
+  textarea:focus {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12) !important;
+    outline: none !important;
+  }
+}
+
+/* 全局滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 5px;
+  border: 2px solid #f1f5f9;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* 选中文本 */
+::selection {
+  background: rgba(8, 145, 178, 0.18);
+  color: #0f172a;
+}

@@ -1,0 +1,504 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { convertAll, type CoordSystem } from "@/lib/coord";
+import { downloadText, readFileAsText } from "@/lib/geo";
+
+// 坐标系选项
+const systems: { key: CoordSystem; label: string; desc: string }[] = [
+  { key: "WGS84", label: "WGS84", desc: "GPS · 国际标准" },
+  { key: "GCJ02", label: "GCJ02", desc: "国测局 · 高德 · 腾讯" },
+  { key: "BD09", label: "BD09", desc: "百度地图" },
+];
+
+// 默认示例 CSV
+const SAMPLE_CSV = `name,lng,lat
+天安门,116.404,39.915
+外滩,121.474,31.230
+西湖,120.155,30.274`;
+
+type Tab = "paste" | "upload";
+
+/** 单行转换结果 */
+type RowResult = {
+  original: string[]; // 原始单元格
+  convertedLng: number | null; // 转换后经度
+  convertedLat: number | null; // 转换后纬度
+  ok: boolean; // 是否转换成功
+  error: string; // 失败原因
+};
+
+/** 完整转换结果 */
+type ConvertResult = {
+  headers: string[]; // 原始表头
+  outHeaders: string[]; // 输出表头（原始 + 转换列）
+  rows: RowResult[];
+  total: number;
+  success: number;
+  failed: number;
+  csv: string; // 完整输出 CSV
+};
+
+/**
+ * 解析 CSV 文本为二维数组。
+ * 支持双引号包裹的字段（含逗号、换行）以及双引号转义（""）。
+ * 不依赖第三方库。
+ */
+function parseCSV(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        // 两个连续双引号表示一个字面双引号
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(field);
+        field = "";
+      } else if (ch === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (ch === "\r") {
+        // 忽略 \r，统一按 \n 处理换行
+      } else {
+        field += ch;
+      }
+    }
+  }
+  // 处理最后一行（无换行结尾）
+  if (field !== "" || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** CSV 字段转义：含逗号、双引号、换行时用双引号包裹 */
+function escapeCSVField(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return '"' + value.replace(/"/g, '""') + '"';
+  }
+  return value;
+}
+
+export function BatchConverter() {
+  const [tab, setTab] = useState<Tab>("paste");
+  const [text, setText] = useState(SAMPLE_CSV);
+  const [fileName, setFileName] = useState("");
+  const [fileError, setFileError] = useState("");
+
+  const [from, setFrom] = useState<CoordSystem>("WGS84");
+  const [to, setTo] = useState<CoordSystem>("GCJ02");
+  const [lngCol, setLngCol] = useState("lng");
+  const [latCol, setLatCol] = useState("lat");
+
+  const [result, setResult] = useState<ConvertResult | null>(null);
+  const [error, setError] = useState("");
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 处理文件上传
+  const handleFile = async (file: File) => {
+    setFileError("");
+    const name = file.name.toLowerCase();
+    if (!name.endsWith(".csv") && !name.endsWith(".txt")) {
+      setFileError("仅支持 .csv 或 .txt 文件");
+      return;
+    }
+    try {
+      const content = await readFileAsText(file);
+      setText(content);
+      setFileName(file.name);
+      setResult(null);
+      setError("");
+    } catch {
+      setFileError("文件读取失败，请重试");
+    }
+  };
+
+  // 执行转换
+  const handleConvert = () => {
+    setError("");
+    setResult(null);
+
+    const trimmed = text.trim();
+    if (!trimmed) {
+      setError("请输入或上传 CSV 数据");
+      return;
+    }
+
+    const rows = parseCSV(trimmed);
+    if (rows.length < 2) {
+      setError("CSV 至少需要表头行和一行数据");
+      return;
+    }
+
+    const headers = rows[0].map((h) => h.trim());
+    const lngColName = lngCol.trim();
+    const latColName = latCol.trim();
+    const lngIdx = headers.indexOf(lngColName);
+    const latIdx = headers.indexOf(latColName);
+
+    if (lngIdx === -1) {
+      setError(
+        `找不到经度列「${lngColName}」，请检查列名。当前表头：${headers.join(", ")}`
+      );
+      return;
+    }
+    if (latIdx === -1) {
+      setError(
+        `找不到纬度列「${latColName}」，请检查列名。当前表头：${headers.join(", ")}`
+      );
+      return;
+    }
+
+    const targetLower = to.toLowerCase();
+    const lngOutCol = `${lngColName}_${targetLower}`;
+    const latOutCol = `${latColName}_${targetLower}`;
+    const outHeaders = [...headers, lngOutCol, latOutCol];
+
+    const resultRows: RowResult[] = [];
+    let success = 0;
+    let failed = 0;
+
+    for (let i = 1; i < rows.length; i++) {
+      const cells = rows[i];
+      // 跳过空行
+      if (cells.length === 1 && cells[0].trim() === "") continue;
+
+      const lngStr = (cells[lngIdx] ?? "").trim();
+      const latStr = (cells[latIdx] ?? "").trim();
+      const lng = parseFloat(lngStr);
+      const lat = parseFloat(latStr);
+
+      let convertedLng: number | null = null;
+      let convertedLat: number | null = null;
+      let ok = false;
+      let err = "";
+
+      if (lngStr === "" || latStr === "") {
+        err = "经纬度为空";
+      } else if (Number.isNaN(lng) || Number.isNaN(lat)) {
+        err = "经纬度非数字";
+      } else if (lng < -180 || lng > 180) {
+        err = "经度超出范围";
+      } else if (lat < -90 || lat > 90) {
+        err = "纬度超出范围";
+      } else {
+        const all = convertAll({ lng, lat }, from);
+        const target = all[to];
+        convertedLng = target.lng;
+        convertedLat = target.lat;
+        ok = true;
+      }
+
+      if (ok) success++;
+      else failed++;
+
+      resultRows.push({ original: cells, convertedLng, convertedLat, ok, error: err });
+    }
+
+    // 构建完整输出 CSV
+    const csvLines: string[] = [outHeaders.map(escapeCSVField).join(",")];
+    for (const r of resultRows) {
+      const outCells = [...r.original];
+      // 补齐不足的列，避免错位
+      while (outCells.length < headers.length) outCells.push("");
+      outCells.push(r.convertedLng !== null ? r.convertedLng.toFixed(6) : "");
+      outCells.push(r.convertedLat !== null ? r.convertedLat.toFixed(6) : "");
+      csvLines.push(outCells.map(escapeCSVField).join(","));
+    }
+
+    setResult({
+      headers,
+      outHeaders,
+      rows: resultRows,
+      total: resultRows.length,
+      success,
+      failed,
+      csv: csvLines.join("\n"),
+    });
+  };
+
+  // 下载完整结果
+  const handleDownload = () => {
+    if (!result) return;
+    downloadText(result.csv, "converted.csv", "text/csv;charset=utf-8");
+  };
+
+  // 预览表格仅显示前 100 行
+  const previewRows = result ? result.rows.slice(0, 100) : [];
+  // 转换列在表头中的索引（用于高亮）
+  const convertedColStart = result ? result.headers.length : -1;
+
+  return (
+    <div className="space-y-5">
+      {/* Tab 切换：粘贴 CSV / 上传文件 */}
+      <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+        {(["paste", "upload"] as Tab[]).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={`rounded-md px-4 py-1.5 text-sm font-medium transition ${
+              tab === t
+                ? "bg-white text-brand-700 shadow-sm"
+                : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            {t === "paste" ? "粘贴 CSV" : "上传文件"}
+          </button>
+        ))}
+      </div>
+
+      {/* 粘贴模式 */}
+      {tab === "paste" && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setText(SAMPLE_CSV)}
+              className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
+            >
+              载入示例
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setText("");
+                setResult(null);
+                setError("");
+              }}
+              className="text-xs font-medium text-slate-500 transition hover:text-slate-700"
+            >
+              清空
+            </button>
+          </div>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={"第一行为表头，逗号分隔，包含经纬度列，例如：\nname,lng,lat\n天安门,116.404,39.915"}
+            spellCheck={false}
+            className="input-field font-mono text-xs h-48"
+          />
+        </div>
+      )}
+
+      {/* 上传模式 */}
+      {tab === "upload" && (
+        <div className="space-y-3">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center transition hover:border-brand-400 hover:bg-brand-50">
+            <svg className="h-8 w-8 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 7.5m0 0L7.5 12M12 7.5V21" />
+            </svg>
+            <p className="mt-3 text-sm font-medium text-slate-700">点击上传 CSV / TXT 文件</p>
+            <p className="mt-1 text-xs text-slate-400">支持 .csv / .txt 格式，第一行为表头</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,.txt,text/csv,text/plain"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleFile(f);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {fileError && <p className="text-sm text-red-600">{fileError}</p>}
+          {fileName && (
+            <div className="space-y-2">
+              <p className="text-xs text-slate-500">
+                已载入文件：<span className="font-medium text-slate-700">{fileName}</span>
+              </p>
+              <textarea
+                value={text}
+                readOnly
+                spellCheck={false}
+                className="input-field font-mono text-xs h-48"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 配置区 */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <label className="block">
+          <span className="mb-1 block text-xs text-slate-500">源坐标系</span>
+          <select
+            value={from}
+            onChange={(e) => setFrom(e.target.value as CoordSystem)}
+            className="input-field"
+          >
+            {systems.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}（{s.desc}）
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs text-slate-500">目标坐标系</span>
+          <select
+            value={to}
+            onChange={(e) => setTo(e.target.value as CoordSystem)}
+            className="input-field"
+          >
+            {systems.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}（{s.desc}）
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs text-slate-500">经度列名</span>
+          <input
+            type="text"
+            value={lngCol}
+            onChange={(e) => setLngCol(e.target.value)}
+            placeholder="lng"
+            className="input-field"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs text-slate-500">纬度列名</span>
+          <input
+            type="text"
+            value={latCol}
+            onChange={(e) => setLatCol(e.target.value)}
+            placeholder="lat"
+            className="input-field"
+          />
+        </label>
+      </div>
+
+      {/* 转换按钮 + 错误提示 */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={handleConvert} className="btn-primary">
+          开始转换
+        </button>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+      </div>
+
+      {/* 转换结果 */}
+      {result && (
+        <div className="space-y-4 border-t border-slate-200 pt-5">
+          {/* 统计 + 下载 */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                总计 {result.total}
+              </span>
+              <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                成功 {result.success}
+              </span>
+              <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-600">
+                失败 {result.failed}
+              </span>
+              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                {from} → {to}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              下载 CSV
+            </button>
+          </div>
+
+          {/* 结果表格（前 100 行预览） */}
+          <div>
+            <p className="mb-2 text-sm font-medium text-slate-700">
+              结果预览（前 {previewRows.length} 行{result.total > 100 ? "，完整结果请下载" : ""}）
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th className="px-3 py-2 text-left font-medium text-slate-500">#</th>
+                    {result.outHeaders.map((h, idx) => (
+                      <th
+                        key={idx}
+                        className={`px-3 py-2 text-left font-medium whitespace-nowrap ${
+                          idx >= convertedColStart ? "text-brand-700" : "text-slate-500"
+                        }`}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  {previewRows.map((r, i) => (
+                    <tr
+                      key={i}
+                      className={r.ok ? "hover:bg-slate-50" : "bg-red-50"}
+                    >
+                      <td className="px-3 py-2 text-slate-400">{i + 1}</td>
+                      {result.outHeaders.map((_, idx) => {
+                        // 原始列（不足表头数量的列补空，避免错位）
+                        if (idx < convertedColStart) {
+                          return (
+                            <td
+                              key={idx}
+                              className="px-3 py-2 text-slate-700 whitespace-nowrap"
+                            >
+                              {r.original[idx] ?? ""}
+                            </td>
+                          );
+                        }
+                        // 转换列
+                        const colOffset = idx - convertedColStart;
+                        if (!r.ok) {
+                          return (
+                            <td
+                              key={idx}
+                              className="px-3 py-2 text-xs text-red-600 whitespace-nowrap"
+                            >
+                              {colOffset === 0 ? r.error : "—"}
+                            </td>
+                          );
+                        }
+                        return (
+                          <td
+                            key={idx}
+                            className="px-3 py-2 font-mono text-slate-700 whitespace-nowrap"
+                          >
+                            {colOffset === 0
+                              ? r.convertedLng!.toFixed(6)
+                              : r.convertedLat!.toFixed(6)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
