@@ -1,31 +1,27 @@
-# dependencies
+# ============================================================
+# 本仓库是 Cloudflare Pages 部署产物仓库
+# 仅追踪 Next.js 静态导出目录 out/，不追踪源码与依赖
+# （源码保留在本机工作区 D:\WorkSpace\14GIS工具箱，不参与此仓库）
+# ============================================================
+
+# 源码与静态资源目录（构建后已并入 out/）
+/src
+/public
+
+# 依赖与构建缓存
 /node_modules
+/.next
 
-# next.js build output
-/.next/
-/out/
+# 根目录配置文件（用 / 前缀，避免误伤 out/ 内的同名文件）
+/*.ts
+/*.tsx
+/*.mjs
+/*.json
+/next-env.d.ts
+/*.tsbuildinfo
 
-# production
-/build
+# 本地预览原型 / 项目记忆（不公开）
+/light-theme-preview.html
+/.workbuddy
 
-# misc
-.DS_Store
-*.pem
-
-# debug logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# env files
-.env*.local
-
-# typescript / next generated
-*.tsbuildinfo
-next-env.d.ts
-
-# project memory (local notes, not for public repo)
-.workbuddy/
-
-# local preview prototype (not part of the site)
-light-theme-preview.html
+# 其余未列出的文件保持默认（即 out/ 全部内容会被纳入）
