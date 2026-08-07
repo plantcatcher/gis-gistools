@@ -1,0 +1,116 @@
+import { tools, categoryLabels, type ToolCategory } from "@/lib/tools";
+import { ToolCard } from "@/components/ToolCard";
+
+const categoryOrder: ToolCategory[] = ["coord", "calc", "viewer", "convert"];
+
+const categoryIntros: Record<ToolCategory, string> = {
+  coord: "经纬度与坐标系互转，国内 WGS84 / GCJ02 / BD09 偏移转换的高频工具。",
+  calc: "基于经纬度的几何量算：距离、面积、缓冲区，浏览器端实时计算。",
+  viewer: "粘贴或上传文件即可在地图可视化，无需安装软件。",
+  convert: "常见地理格式一键互转，结果可直接下载。",
+};
+
+const quickLinks = [
+  { label: "经纬度转换", href: "/tools/coordinate-converter/" },
+  { label: "两点距离", href: "/tools/distance-calculator/" },
+  { label: "GeoJSON 查看", href: "/tools/geojson-viewer/" },
+  { label: "KML 转 GeoJSON", href: "/tools/kml-to-geojson/" },
+  { label: "地图取点", href: "/tools/coordinate-picker/" },
+];
+
+export default function Home() {
+  const liveCount = tools.filter((t) => t.status === "live").length;
+
+  return (
+    <div className="space-y-12">
+      {/* Hero 区 */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 px-8 py-12 sm:px-10 sm:py-14">
+        {/* 极淡网格底纹 */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
+        />
+        <div className="relative">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 font-mono text-xs text-brand-700">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand-500" />
+            GIS TOOLS · 浏览器端运行 · 数据零上传
+          </div>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            免费在线 <span className="text-brand-700">GIS 工具箱</span>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            坐标转换、几何计算、GeoJSON / Shapefile 在线查看、KML / GPX 互转——还能反向导出、地图拾取坐标、做投影与缓冲区运算。打开即用，
+            <span className="font-medium text-brand-700">数据不上传</span>。
+          </p>
+
+          {/* 搜索框（示意，后续可接真实搜索） */}
+          <div className="mt-6 flex max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
+            <input
+              className="flex-1 bg-transparent px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              placeholder="搜索工具：坐标转换、KML、面积计算、UTM…"
+            />
+            <button className="bg-brand-600 px-5 text-sm font-medium text-white transition hover:bg-brand-500">
+              搜索
+            </button>
+          </div>
+
+          {/* 高频快捷入口 */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {quickLinks.map((q) => (
+              <a
+                key={q.label}
+                href={q.href}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 transition hover:border-brand-300 hover:text-brand-700"
+              >
+                {q.label}
+              </a>
+            ))}
+          </div>
+
+          {/* 统计 */}
+          <div className="mt-8 flex flex-wrap gap-8">
+            <div>
+              <p className="font-mono text-2xl font-bold text-slate-900">{liveCount}</p>
+              <p className="text-xs text-slate-500">在线工具</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-bold text-slate-900">4</p>
+              <p className="text-xs text-slate-500">工具分类</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-bold text-slate-900">100%</p>
+              <p className="text-xs text-slate-500">客户端计算</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {categoryOrder.map((cat) => {
+        const items = tools.filter((t) => t.category === cat);
+        if (items.length === 0) return null;
+        return (
+          <section key={cat} id={cat} className="scroll-mt-20">
+            <div className="mb-4 flex items-baseline justify-between border-b border-slate-200 pb-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+                <span className="inline-block h-4 w-1 rounded-full bg-brand-600" />
+                {categoryLabels[cat]}
+              </h2>
+              <p className="hidden text-sm text-slate-500 sm:block">
+                {categoryIntros[cat]}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((tool) => (
+                <ToolCard key={tool.slug} tool={tool} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

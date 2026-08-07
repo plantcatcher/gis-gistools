@@ -1,27 +1,24 @@
 # ============================================================
-# 本仓库是 Cloudflare Pages 部署产物仓库
-# 仅追踪 Next.js 静态导出目录 out/，不追踪源码与依赖
-# （源码保留在本机工作区 D:\WorkSpace\14GIS工具箱，不参与此仓库）
+# GIS 工具箱 —— 源码仓库（Next.js 14 + 静态导出）
+# 跟踪：src/、public/、配置文件、package*.json
+# 忽略：依赖、构建产物、本地数据/记忆
 # ============================================================
 
-# 源码与静态资源目录（构建后已并入 out/）
-/src
-/public
-
-# 依赖与构建缓存
+# 依赖
 /node_modules
+
+# 构建产物（沙箱外 `npm run build` 生成，不入库）
+/out
 /.next
 
-# 根目录配置文件（用 / 前缀，避免误伤 out/ 内的同名文件）
-/*.ts
-/*.tsx
-/*.mjs
-/*.json
-/next-env.d.ts
-/*.tsbuildinfo
-
-# 本地预览原型 / 项目记忆（不公开）
+# 本地预览原型（非项目源码）
 /light-theme-preview.html
+
+# 项目记忆 / 本地数据（不公开）
 /.workbuddy
 
-# 其余未列出的文件保持默认（即 out/ 全部内容会被纳入）
+# Next.js 自动生成的类型声明
+/next-env.d.ts
+
+# TypeScript 构建缓存
+*.tsbuildinfo
