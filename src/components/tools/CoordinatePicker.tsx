@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapPicker } from "@/components/MapPicker";
 import { convertAll, type CoordSystem } from "@/lib/coord/transform";
 import { toDMS, formatDMS } from "@/lib/coord/dms";
 import { BASEMAPS, type BasemapId } from "@/lib/basemap";
+import { readHashState } from "@/lib/share";
+import { ShareButton } from "@/components/ShareButton";
 import { useLang, useT } from "@/components/LangProvider";
 
 const SYS_LABEL: Record<CoordSystem, Record<"zh" | "en", string>> = {
@@ -87,6 +89,16 @@ export function CoordinatePicker() {
   const [manualLat, setManualLat] = useState("");
   const [baseMap, setBaseMap] = useState<BasemapId>("osm");
 
+  // 分享链接还原：#s={"v":[lng,lat]}
+  useEffect(() => {
+    const shared = readHashState<{ v?: [number, number] }>();
+    if (shared?.v && shared.v.every(Number.isFinite)) {
+      const [lng, lat] = shared.v;
+      setPicked({ lng, lat });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const source = useMemo(() => {
     if (picked) return picked;
     const lng = parseFloat(manualLng);
@@ -143,6 +155,11 @@ export function CoordinatePicker() {
         <button type="button" className="btn-primary" onClick={applyManual}>
           {t.locate}
         </button>
+        {source && (
+          <ShareButton
+            getState={() => ({ v: [Number(source.lng.toFixed(7)), Number(source.lat.toFixed(7))] })}
+          />
+        )}
         <button
           type="button"
           className="text-sm font-medium text-slate-500 transition hover:text-slate-700"

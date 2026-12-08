@@ -19,6 +19,7 @@ export function Footer({ lang }: { lang: Lang }) {
             <Link href={`${p}/category/convert/`} className="transition hover:text-brand-600">{c.nav.convert}</Link>
             {lang === "zh" && (
               <>
+                <Link href="/boundaries/" className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
                 <Link href="/blog/" className="transition hover:text-brand-600">{c.nav.blog}</Link>
                 <Link href="/changelog/" className="transition hover:text-brand-600">{c.nav.changelogLong}</Link>
               </>

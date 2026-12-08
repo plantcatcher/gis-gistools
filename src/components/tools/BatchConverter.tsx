@@ -31,8 +31,8 @@ const copy = {
     loadSample: "载入示例",
     clear: "清空",
     pastePlaceholder: "第一行为表头，逗号分隔，包含经纬度列，例如：\nname,lng,lat\n天安门,116.404,39.915",
-    uploadHint: "点击上传 CSV / TXT 文件",
-    uploadNote: "支持 .csv / .txt 格式，第一行为表头",
+    uploadHint: "点击上传 Excel / CSV / TXT 文件",
+    uploadNote: "支持 .xlsx / .xls / .csv / .txt 格式，第一行为表头，Excel 读取第一个工作表",
     loadedFile: "已载入文件：",
     fromSystem: "源坐标系",
     toSystem: "目标坐标系",
@@ -43,9 +43,11 @@ const copy = {
     success: (n: number) => `成功 ${n}`,
     failed: (n: number) => `失败 ${n}`,
     downloadCsv: "下载 CSV",
+    downloadXlsx: "下载 Excel",
     systemOption: (label: string, desc: string) => `${label}（${desc}）`,
     previewTitle: (n: number, full: boolean) => `结果预览（前 ${n} 行${full ? "，完整结果请下载" : ""}）`,
-    errFileType: "仅支持 .csv 或 .txt 文件",
+    errFileType: "仅支持 .xlsx / .xls / .csv / .txt 文件",
+    errExcelParse: "Excel 文件解析失败，请确认文件未损坏",
     errFileRead: "文件读取失败，请重试",
     errNoData: "请输入或上传 CSV 数据",
     errNoRows: "CSV 至少需要表头行和一行数据",
@@ -62,8 +64,8 @@ const copy = {
     loadSample: "Load sample",
     clear: "Clear",
     pastePlaceholder: "The first row is a header, comma-separated, including longitude and latitude columns, e.g.:\nname,lng,lat\nTiananmen Square,116.404,39.915",
-    uploadHint: "Click to upload a CSV / TXT file",
-    uploadNote: "Supports .csv / .txt format; the first row is a header",
+    uploadHint: "Click to upload an Excel / CSV / TXT file",
+    uploadNote: "Supports .xlsx / .xls / .csv / .txt; the first row is a header, the first Excel sheet is read",
     loadedFile: "Loaded file: ",
     fromSystem: "Source coordinate system",
     toSystem: "Target coordinate system",
@@ -74,9 +76,11 @@ const copy = {
     success: (n: number) => `Success ${n}`,
     failed: (n: number) => `Failed ${n}`,
     downloadCsv: "Download CSV",
+    downloadXlsx: "Download Excel",
     systemOption: (label: string, desc: string) => `${label} (${desc})`,
     previewTitle: (n: number, full: boolean) => `Result preview (first ${n} rows${full ? "; download for full results" : ""})`,
-    errFileType: "Only .csv or .txt files are supported",
+    errFileType: "Only .xlsx / .xls / .csv / .txt files are supported",
+    errExcelParse: "Failed to parse the Excel file; make sure it is not corrupted",
     errFileRead: "Failed to read file; please try again",
     errNoData: "Please enter or upload CSV data",
     errNoRows: "CSV must contain a header row and at least one data row",
@@ -177,6 +181,8 @@ export function BatchConverter() {
   const [text, setText] = useState(SAMPLE_CSV[lang]);
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
+  // Excel 上传时直接缓存解析出的二维数组，转换时优先使用
+  const [excelRows, setExcelRows] = useState<string[][] | null>(null);
 
   const [from, setFrom] = useState<CoordSystem>("WGS84");
   const [to, setTo] = useState<CoordSystem>("GCJ02");
@@ -188,22 +194,51 @@ export function BatchConverter() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // 处理文件上传
+  // 处理文件上传：Excel 用 SheetJS 解析第一个工作表为二维数组，CSV/TXT 按文本读取
   const handleFile = async (file: File) => {
     setFileError("");
     const name = file.name.toLowerCase();
-    if (!name.endsWith(".csv") && !name.endsWith(".txt")) {
+    const isExcel = name.endsWith(".xlsx") || name.endsWith(".xls");
+    const isText = name.endsWith(".csv") || name.endsWith(".txt");
+    if (!isExcel && !isText) {
       setFileError(t.errFileType);
       return;
     }
     try {
-      const content = await readFileAsText(file);
-      setText(content);
+      if (isExcel) {
+        const XLSX = await import("xlsx");
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        if (!sheetName) throw new Error("no sheet");
+        const rows = XLSX.utils.sheet_to_json<string[]>(wb.Sheets[sheetName], {
+          header: 1,
+          defval: "",
+          raw: false,
+        });
+        // 去掉完全空白的尾部行
+        const cleaned = rows
+          .map((r) => r.map((c) => (c === null || c === undefined ? "" : String(c))))
+          .filter((r) => r.some((c) => c.trim() !== ""));
+        if (cleaned.length === 0) throw new Error("empty sheet");
+        setExcelRows(cleaned);
+        // 预览区展示 CSV 化文本（前 200 行），完整数据以 excelRows 为准
+        setText(
+          cleaned
+            .slice(0, 200)
+            .map((r) => r.map(escapeCSVField).join(","))
+            .join("\n")
+        );
+      } else {
+        const content = await readFileAsText(file);
+        setExcelRows(null);
+        setText(content);
+      }
       setFileName(file.name);
       setResult(null);
       setError("");
     } catch {
-      setFileError(t.errFileRead);
+      setFileError(isExcel ? t.errExcelParse : t.errFileRead);
     }
   };
 
@@ -212,13 +247,18 @@ export function BatchConverter() {
     setError("");
     setResult(null);
 
-    const trimmed = text.trim();
-    if (!trimmed) {
-      setError(t.errNoData);
-      return;
+    // Excel 上传优先用解析好的二维数组，其余按 CSV 文本解析
+    let rows: string[][];
+    if (excelRows) {
+      rows = excelRows;
+    } else {
+      const trimmed = text.trim();
+      if (!trimmed) {
+        setError(t.errNoData);
+        return;
+      }
+      rows = parseCSV(trimmed);
     }
-
-    const rows = parseCSV(trimmed);
     if (rows.length < 2) {
       setError(t.errNoRows);
       return;
@@ -313,6 +353,24 @@ export function BatchConverter() {
     downloadText(result.csv, "converted.csv", "text/csv;charset=utf-8");
   };
 
+  // 下载为 Excel（.xlsx）
+  const handleDownloadXlsx = async () => {
+    if (!result) return;
+    const XLSX = await import("xlsx");
+    const aoa: string[][] = [result.outHeaders];
+    for (const r of result.rows) {
+      const outCells = [...r.original];
+      while (outCells.length < result.headers.length) outCells.push("");
+      outCells.push(r.convertedLng !== null ? r.convertedLng.toFixed(6) : "");
+      outCells.push(r.convertedLat !== null ? r.convertedLat.toFixed(6) : "");
+      aoa.push(outCells);
+    }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "converted");
+    XLSX.writeFile(wb, "converted.xlsx");
+  };
+
   // 预览表格仅显示前 100 行
   const previewRows = result ? result.rows.slice(0, 100) : [];
   // 转换列在表头中的索引（用于高亮）
@@ -353,6 +411,7 @@ export function BatchConverter() {
               type="button"
               onClick={() => {
                 setText("");
+                setExcelRows(null);
                 setResult(null);
                 setError("");
               }}
@@ -363,7 +422,10 @@ export function BatchConverter() {
           </div>
           <textarea
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              setExcelRows(null);
+            }}
             placeholder={t.pastePlaceholder}
             spellCheck={false}
             className="input-field font-mono text-xs h-48"
@@ -383,7 +445,7 @@ export function BatchConverter() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.txt,text/csv,text/plain"
+              accept=".xlsx,.xls,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -488,13 +550,22 @@ export function BatchConverter() {
                 {from} → {to}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              {t.downloadCsv}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                {t.downloadCsv}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadXlsx}
+                className="inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-100"
+              >
+                {t.downloadXlsx}
+              </button>
+            </div>
           </div>
 
           {/* 结果表格（前 100 行预览） */}

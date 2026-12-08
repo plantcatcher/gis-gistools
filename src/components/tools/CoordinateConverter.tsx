@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   convertAll,
   toDMS,
@@ -10,6 +10,8 @@ import {
   type CoordSystem,
   type LngLat,
 } from "@/lib/coord";
+import { readHashState } from "@/lib/share";
+import { ShareButton } from "@/components/ShareButton";
 import { useT } from "@/components/LangProvider";
 
 const copy = {
@@ -174,6 +176,30 @@ export function CoordinateConverter() {
   const [latM, setLatM] = useState("54");
   const [latS, setLatS] = useState("54");
   const [latHemi, setLatHemi] = useState<"N" | "S">("N");
+
+  // 分享链接还原：#s={"f":"WGS84","v":[lng,lat]}
+  useEffect(() => {
+    const shared = readHashState<{ f?: CoordSystem; v?: [number, number] }>();
+    if (shared?.v && shared.v.every(Number.isFinite)) {
+      const [lo, la] = shared.v;
+      setLng(String(lo));
+      setLat(String(la));
+      const dmsLng = toDMS(lo, false);
+      const dmsLat = toDMS(la, true);
+      setLngD(String(dmsLng.d));
+      setLngM(String(dmsLng.m));
+      setLngS(String(dmsLng.s));
+      setLngHemi(dmsLng.hemi === "W" ? "W" : "E");
+      setLatD(String(dmsLat.d));
+      setLatM(String(dmsLat.m));
+      setLatS(String(dmsLat.s));
+      setLatHemi(dmsLat.hemi === "S" ? "S" : "N");
+      if (shared.f === "WGS84" || shared.f === "GCJ02" || shared.f === "BD09") {
+        setFrom(shared.f);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const systems: { key: CoordSystem; label: string; desc: string }[] = [
     { key: "WGS84", label: "WGS84", desc: t.descWgs },
@@ -357,9 +383,18 @@ export function CoordinateConverter() {
         ) : (
           <p className="text-sm text-slate-400">{t.liveHint}</p>
         )}
-        <button type="button" onClick={clearAll} className="text-sm text-slate-500 transition hover:text-slate-700">
-          {t.clear}
-        </button>
+        <div className="flex items-center gap-3">
+          <ShareButton
+            getState={() =>
+              parsed
+                ? { f: from, v: [Number(parsed.lng.toFixed(7)), Number(parsed.lat.toFixed(7))] }
+                : {}
+            }
+          />
+          <button type="button" onClick={clearAll} className="text-sm text-slate-500 transition hover:text-slate-700">
+            {t.clear}
+          </button>
+        </div>
       </div>
 
       {/* 结果区 */}

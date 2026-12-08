@@ -229,8 +229,8 @@ export const toolContentEn: Record<string, EnContent> = {
   "batch-coordinate-converter": {
     faqs: [
       {
-        q: "What CSV format is required?",
-        a: "The first row must be a header containing longitude and latitude columns (default names `lng` and `lat`, configurable). Every following row is one coordinate. Quoted fields are supported, which helps when names contain commas. Saving an Excel sheet as CSV and uploading it works directly.",
+        q: "Does it support Excel files?",
+        a: "Yes. Upload a `.xlsx` or `.xls` file directly — no need to save as CSV first. The first worksheet is read, with the first row as the header containing longitude and latitude columns (default names `lng` and `lat`, configurable). Results can be downloaded as Excel (.xlsx) or CSV.",
       },
       {
         q: "How many rows can it handle?",
@@ -246,7 +246,7 @@ export const toolContentEn: Record<string, EnContent> = {
       },
     ],
     guide: [
-      "Switch to **Paste CSV** to type or paste data, or to **Upload file** to choose a local `.csv` or `.txt`. The first row is the header and must contain the longitude and latitude columns (defaults `lng` and `lat`, configurable).",
+      "Switch to **Paste CSV** to type or paste data, or to **Upload file** to choose a local `.xlsx`, `.xls`, `.csv` or `.txt`. The first row is the header and must contain the longitude and latitude columns (defaults `lng` and `lat`, configurable); for Excel files the first worksheet is read.",
       "Choose the source and target coordinate systems, then click **Convert**. The result table keeps the original columns and appends the converted longitude and latitude (suffixed with the target system, e.g. `lng_gcj02`, `lat_gcj02`). Failed rows are highlighted with a reason, and the full result can be downloaded.",
     ],
   },
@@ -449,6 +449,128 @@ export const toolContentEn: Record<string, EnContent> = {
     guide: [
       "Choose **Point**, **Line** or **Polygon** and click the map to add features. A point is placed with a single click; for lines and polygons each click adds a vertex and **Finish drawing** ends the feature (polygons close automatically). Switch to **Select** and click a feature to edit its name and custom properties in the side panel.",
       "Typical uses: outline an area on a basemap for annotation, draw a planned route as a line, or hand-fix and create a few vector features before exporting them to QGIS, ArcGIS or an API.",
+    ],
+  },
+
+  "geojson-to-shp": {
+    faqs: [
+      {
+        q: "What files are inside the zip?",
+        a: "Point, line and polygon features are written to separate point / line / polygon layers — a shapefile can hold only one geometry type. Each layer includes `.shp` (geometry), `.shx` (index), `.dbf` (attributes), `.prj` (WGS84 projection) and `.cpg` (UTF-8 encoding declaration). Drag the unzipped files straight into QGIS or ArcGIS.",
+      },
+      {
+        q: "Will non-ASCII attributes turn into mojibake?",
+        a: "No. Attributes are written to the `.dbf` as UTF-8 with a `.cpg` declaration, so QGIS 3.x and ArcGIS Pro read Chinese and other non-ASCII text correctly. Note that DBF field names themselves are limited to 10 ASCII characters — non-ASCII property names are rewritten as f0, f1…, so rename them to English first if you need the names preserved.",
+      },
+      {
+        q: "How are Multi geometries handled?",
+        a: "MultiPoint is split into individual point records (properties copied); MultiLineString and MultiPolygon are kept as the multi-part structures shapefiles natively support. GeometryCollections are unrolled into their contained points, lines and polygons.",
+      },
+      {
+        q: "Is my data uploaded?",
+        a: "No. The `.shp/.shx/.dbf` binaries are generated entirely in your browser — the GeoJSON never leaves your device.",
+      },
+    ],
+    guide: [
+      "Paste GeoJSON into the **Paste GeoJSON** tab or upload a `.geojson` / `.json` file, then click **Convert to Shapefile**. The data is previewed on the map and a `shapefile.zip` is generated for one-click download.",
+      "The converter writes valid SHP/SHX/DBF binaries in your browser: WGS84 coordinates with a `.prj` file, and UTF-8 attributes with a `.cpg` file so non-ASCII text reads correctly in desktop GIS. Nothing is uploaded to any server.",
+    ],
+  },
+
+  "map-measure": {
+    faqs: [
+      {
+        q: "How accurate is the measurement?",
+        a: "Distances use the Haversine spherical formula segment by segment (about 0.3% error), and areas use the spherical polygon formula. That is fine for parcel estimates and route planning; use professional survey equipment for legal measurement.",
+      },
+      {
+        q: "How do I finish a measurement?",
+        a: "Double-click the map or press **Finish** to end the current measurement. Clicking again starts a new segment, and multiple segments are listed and summed. **Undo point** steps back one vertex at a time; **Clear** starts over.",
+      },
+      {
+        q: "How is the area computed?",
+        a: "Once at least three vertices are placed, the polygon is closed automatically and the spherical polygon area formula is applied. Results can be shown in m², km², mu, hectares or acres.",
+      },
+      {
+        q: "Can I share a measurement with someone?",
+        a: "Yes. Click **Copy share link** — the measurement points are encoded into the URL hash, so anyone opening the link sees the same measurement on the map. The data lives only in the link and never touches a server.",
+      },
+    ],
+    guide: [
+      "Pick **Distance** or **Area**, then click on the map to add vertices. Distance mode reports each segment plus the total length; area mode closes the polygon from three vertices and reports perimeter and area. Double-click or press **Finish** to close the current measurement and start another.",
+      "Switch the basemap with the control at the top-left of the map. Results convert between km / m / miles and m² / km² / mu / hectares / acres. Use **Copy share link** to send the exact measurement to a colleague — opening the link restores it.",
+    ],
+  },
+  "geocode": {
+    faqs: [
+      {
+        q: "What is geocoding?",
+        a: "Geocoding converts addresses or place names into latitude/longitude coordinates. Typical uses: turning a customer address list into map markers, converting a directory of schools or hospitals into spatial data, or adding coordinate columns to a spreadsheet. The reverse operation (coordinates to address) is reverse geocoding.",
+      },
+      {
+        q: "Are batch queries limited?",
+        a: "This tool uses the OpenStreetMap Nominatim public API, limited to about one request per second, so batch lookups run line by line with live progress and can be stopped anytime. A few dozen rows work fine; for hundreds or thousands of addresses in production, use a commercial provider such as Mapbox, Google or Amap.",
+      },
+      {
+        q: "How well are Chinese addresses recognized?",
+        a: "City, district and town-level names resolve well. House-number precision depends on OpenStreetMap community coverage in that area — first- and second-tier cities usually resolve to street or neighbourhood level. Each result shows the matched type and full standardized address so you can judge match quality.",
+      },
+      {
+        q: "Which coordinate system is returned?",
+        a: "The API returns WGS84 longitude/latitude. The CSV download includes extra columns converted to GCJ02 and BD09 for use with Chinese maps; the GeoJSON download is standard WGS84.",
+      },
+    ],
+    guide: [
+      "Enter one address per line (Chinese, English or mixed) and press **Look up**. The results table shows each address with its coordinates and matched standardized address; the first hit is marked on the map.",
+      "**Download CSV** includes WGS84, GCJ02 and BD09 coordinate columns; **Download GeoJSON** is ready for map development. Requests go straight from your browser to OpenStreetMap — addresses never pass through this site.",
+    ],
+  },
+  "heatmap-generator": {
+    faqs: [
+      {
+        q: "What data formats are supported?",
+        a: "Two: a CSV whose header row includes longitude/latitude columns (auto-detected names such as `lng`, `lon`, `longitude`, `lat`, `latitude`) plus an optional `weight`/`count`/`value` column — or GeoJSON point features (a `weight` property is used when present). Paste text or upload a file.",
+      },
+      {
+        q: "How is the heatmap computed?",
+        a: "MapLibre GL's heatmap layer renders a kernel density estimation on the GPU in real time: each point spreads influence around itself proportional to its weight, and denser areas shift color from blue through green and yellow to red. Radius controls the spread, intensity scales the overall weight, and edits re-render instantly.",
+      },
+      {
+        q: "Can I export an image?",
+        a: "Yes — **Export PNG** saves the current map view. Export requires CORS-enabled basemap tiles: OSM / CARTO works, while AMap tiles may block the export. Switch basemaps and retry if it fails.",
+      },
+      {
+        q: "How much data can it handle?",
+        a: "GPU rendering in the browser handles tens of thousands to hundreds of thousands of points smoothly. Everything is computed locally — data never leaves your device.",
+      },
+    ],
+    guide: [
+      "Paste CSV data (header row with lng/lat columns, optional weight column) or upload a file on the left; the map renders the heatmap live. Tune radius, intensity and opacity with the sliders, and switch between OSM and AMap basemaps.",
+      "**Export PNG** saves the current view as an image and **Download GeoJSON** exports the normalized points for further development. All rendering happens in your browser's GPU — nothing is uploaded.",
+    ],
+  },
+  "reverse-geocode": {
+    faqs: [
+      {
+        q: "What is reverse geocoding?",
+        a: "Reverse geocoding turns latitude/longitude coordinates into a human-readable address — the opposite of geocoding (address to coordinates). Typical uses: resolving GPS track points to place names, reading photo geotags, confirming user-reported locations.",
+      },
+      {
+        q: "What data source is used, and how precise is it?",
+        a: "The OpenStreetMap Nominatim public API. Coverage is good worldwide; house-number precision varies by region. In the US and Europe addresses often resolve down to the house number; elsewhere results typically reach the road or neighbourhood level.",
+      },
+      {
+        q: "Which coordinate system should I use?",
+        a: "Queries use WGS84 longitude/latitude. Coordinates picked on the map are converted to WGS84 automatically. If your input is in GCJ02 or BD09, convert it with the Coordinate System Converter first.",
+      },
+      {
+        q: "Are there usage limits?",
+        a: "The public Nominatim API is limited to roughly one request per second, which suits single lookups. Requests go straight from your browser to OpenStreetMap — coordinates never pass through this site. For bulk reverse geocoding, use a commercial API or a self-hosted Nominatim instance.",
+      },
+    ],
+    guide: [
+      "Click anywhere on the map to fill in the coordinates (or type them manually), then press **Look up address**. The result shows the full formatted address plus its parts — country, state, city, district, road, house number — with one-click copy.",
+      "The API is OpenStreetMap's public Nominatim service, called directly from your browser. Address granularity depends on local OSM community coverage.",
     ],
   },
 };

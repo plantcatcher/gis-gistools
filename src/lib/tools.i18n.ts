@@ -80,8 +80,8 @@ export const toolsEn: Record<string, ToolText> = {
   "batch-coordinate-converter": {
     title: "Batch Coordinate Converter",
     description:
-      "Upload a CSV of coordinates and convert every row between WGS84, GCJ02 and BD09 at once, then download the result.",
-    keywords: ["batch coordinate conversion", "CSV coordinate converter", "bulk WGS84 to GCJ02", "Excel coordinates"],
+      "Upload an Excel or CSV file of coordinates and convert every row between WGS84, GCJ02 and BD09 at once, then download the result as Excel or CSV.",
+    keywords: ["batch coordinate conversion", "Excel coordinate converter", "CSV coordinate converter", "bulk WGS84 to GCJ02", "xlsx coordinates"],
   },
   "wkt-converter": {
     title: "WKT to GeoJSON",
@@ -142,6 +142,36 @@ export const toolsEn: Record<string, ToolText> = {
     description:
       "Draw points, lines and polygons on a map, edit feature properties, import existing GeoJSON and export it in one click.",
     keywords: ["GeoJSON editor", "draw on map", "edit GeoJSON online", "map annotation", "GeoJSON properties"],
+  },
+  "geojson-to-shp": {
+    title: "GeoJSON to Shapefile",
+    description:
+      "Paste or upload GeoJSON and download a zipped Shapefile (.shp/.shx/.dbf/.prj) generated entirely in your browser, with UTF-8 attributes that read correctly in QGIS and ArcGIS.",
+    keywords: ["GeoJSON to Shapefile", "GeoJSON to SHP", "convert GeoJSON to shp", "shapefile converter", "geojson2shp"],
+  },
+  "geocode": {
+    title: "Geocoding — Address to Coordinates",
+    description:
+      "Look up longitude/latitude for addresses, one per line for batch queries, with GCJ02 / BD09 conversions and CSV / GeoJSON export. Powered by OpenStreetMap Nominatim, no API key needed.",
+    keywords: ["geocoding", "address to coordinates", "address to lat long", "batch geocoding", "geocode addresses online"],
+  },
+  "reverse-geocode": {
+    title: "Reverse Geocoding",
+    description:
+      "Pick coordinates on a map or enter them manually and look up the full address — country, state, city, district, road, house number — powered by OpenStreetMap Nominatim, no API key needed.",
+    keywords: ["reverse geocoding", "coordinates to address", "lat long to address", "what is at these coordinates", "address lookup"],
+  },
+  "heatmap-generator": {
+    title: "Heatmap Generator",
+    description:
+      "Paste or upload CSV / GeoJSON point data and generate an interactive heatmap in one click, with weight columns, radius and intensity controls, basemap switching and PNG export.",
+    keywords: ["heatmap generator", "heat map maker", "create heatmap online", "map heatmap", "csv heatmap"],
+  },
+  "map-measure": {
+    title: "Map Measure — Distance & Area",
+    description:
+      "Measure distance and area by clicking on an interactive map: total length, perimeter and area in km, miles, mu, hectares or acres, with a share link that restores the measurement.",
+    keywords: ["measure distance on map", "map measurement tool", "area measurement", "measure acreage online", "distance measuring tool"],
   },
 };
 

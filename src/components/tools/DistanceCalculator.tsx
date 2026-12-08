@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   haversine,
   vincenty,
   formatDistance,
   type DistanceUnit,
 } from "@/lib/geo";
+import { readHashState } from "@/lib/share";
+import { ShareButton } from "@/components/ShareButton";
 import { useLang, useT } from "@/components/LangProvider";
 
 const copy = {
@@ -108,6 +110,21 @@ export function DistanceCalculator() {
   const [lat2, setLat2] = useState("31.230");
   const [unit, setUnit] = useState<DistanceUnit>("km");
 
+  // 分享链接还原：#s={"p":[[lng1,lat1],[lng2,lat2]]}
+  useEffect(() => {
+    const shared = readHashState<{ p?: [number, number][] }>();
+    if (shared?.p && shared.p.length >= 2) {
+      const [[lo1, la1], [lo2, la2]] = shared.p;
+      if ([lo1, la1, lo2, la2].every(Number.isFinite)) {
+        setLng1(String(lo1));
+        setLat1(String(la1));
+        setLng2(String(lo2));
+        setLat2(String(la2));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const { error, hav, vin } = useMemo(() => {
     const lo1 = parseFloat(lng1);
     const la1 = parseFloat(lat1);
@@ -152,19 +169,29 @@ export function DistanceCalculator() {
         ) : (
           <p className="text-sm text-slate-400">{t.liveCalc}</p>
         )}
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-          {units.map((u) => (
-            <button
-              key={u}
-              type="button"
-              onClick={() => setUnit(u)}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition ${
-                unit === u ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              {unitText[u]}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <ShareButton
+            getState={() => ({
+              p: [
+                [parseFloat(lng1), parseFloat(lat1)],
+                [parseFloat(lng2), parseFloat(lat2)],
+              ],
+            })}
+          />
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+            {units.map((u) => (
+              <button
+                key={u}
+                type="button"
+                onClick={() => setUnit(u)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                  unit === u ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                {unitText[u]}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

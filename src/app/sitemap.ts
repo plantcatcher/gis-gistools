@@ -6,6 +6,7 @@ import { urlFor } from "@/lib/i18n";
 import { categoryLabels, getLiveTools } from "@/lib/tools";
 import { blogPosts } from "@/lib/blog";
 import { changelog } from "@/lib/changelog";
+import { boundaryNodes } from "@/lib/boundaries-data";
 
 export const dynamic = "force-static";
 
@@ -46,6 +47,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: absUrl("/changelog/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.4 },
+    // 行政区划边界：索引页 + 全部区划页（长尾流量入口）
+    { url: absUrl("/boundaries/"), lastModified: siteUpdated, changeFrequency: "monthly", priority: 0.8 },
+    ...boundaryNodes.map((n) => ({
+      url: absUrl(`/boundaries/${n.a}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "yearly" as const,
+      priority: n.l === "province" ? 0.7 : n.l === "city" ? 0.6 : 0.5,
+    })),
 
     // English
     { url: en("/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.95, alternates: langAlt("/") },

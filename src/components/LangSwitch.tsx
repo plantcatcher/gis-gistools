@@ -7,8 +7,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 
-/** 只有中文的栏目（博客、更新日志）：英文站没有对应页面，切换到英文首页 */
-const ZH_ONLY = ["/blog", "/changelog"];
+/** 只有中文的栏目（博客、更新日志、行政区划边界）：英文站没有对应页面，切换到英文首页 */
+const ZH_ONLY = ["/blog", "/changelog", "/boundaries"];
 
 export function LangSwitch({ lang }: { lang: Lang }) {
   const pathname = usePathname() || "/";

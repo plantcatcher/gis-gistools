@@ -93,9 +93,9 @@ export const tools: Tool[] = [
   {
     slug: "batch-coordinate-converter",
     title: "批量坐标转换",
-    description: "批量上传 CSV 坐标数据，一键将 WGS84、GCJ02（火星坐标）、BD09（百度坐标）互转，结果可直接下载。",
+    description: "批量上传 Excel / CSV 坐标数据，一键将 WGS84、GCJ02（火星坐标）、BD09（百度坐标）互转，直接读取 xlsx，结果可下载为 Excel。",
     category: "coord",
-    keywords: ["批量坐标转换", "CSV坐标转换", "批量WGS84转GCJ02", "批量坐标偏移", "Excel坐标转换", "批量经纬度转换"],
+    keywords: ["批量坐标转换", "Excel坐标转换", "Excel经纬度转换", "CSV坐标转换", "批量WGS84转GCJ02", "xlsx坐标转换", "批量经纬度转换"],
     status: "live",
   },
   {
@@ -170,6 +170,46 @@ export const tools: Tool[] = [
     keywords: ["GeoJSON编辑器", "地图绘制", "GeoJSON绘制", "在线绘制点线面", "GeoJSON属性编辑", "地图标注"],
     status: "live",
   },
+  {
+    slug: "geojson-to-shp",
+    title: "GeoJSON 转 Shapefile",
+    description: "粘贴或上传 GeoJSON，浏览器端生成 .shp/.shx/.dbf/.prj 打包下载，属性 UTF-8 编码中文不乱码，可直接用于 QGIS / ArcGIS。",
+    category: "convert",
+    keywords: ["GeoJSON转Shapefile", "GeoJSON转SHP", "geojson to shp", "geojson to shapefile", "SHP转换"],
+    status: "live",
+  },
+  {
+    slug: "geocode",
+    title: "地址转经纬度",
+    description: "输入地址查询经纬度（地理编码），支持每行一个地址的批量查询，结果含 GCJ02 / BD09 换算，可下载 CSV / GeoJSON。",
+    category: "coord",
+    keywords: ["地址转经纬度", "地理编码", "地址转坐标", "geocoding", "批量地址转坐标", "地名转经纬度"],
+    status: "live",
+  },
+  {
+    slug: "reverse-geocode",
+    title: "逆地理编码",
+    description: "输入或地图拾取经纬度，查询该位置的详细地址（国家、省、市、区县、道路、门牌），基于 OpenStreetMap Nominatim，无需密钥。",
+    category: "coord",
+    keywords: ["逆地理编码", "经纬度查地址", "坐标转地址", "经纬度转地址", "reverse geocoding", "坐标查地址"],
+    status: "live",
+  },
+  {
+    slug: "heatmap-generator",
+    title: "热力图生成器",
+    description: "粘贴或上传 CSV / GeoJSON 点数据，一键生成交互式热力图，支持权重、半径强度调节、底图切换与 PNG 导出。",
+    category: "viewer",
+    keywords: ["热力图生成器", "热力图制作", "在线热力图", "heatmap generator", "地图热力图", "经纬度热力图"],
+    status: "live",
+  },
+  {
+    slug: "map-measure",
+    title: "地图测距测面",
+    description: "在地图上连点测量距离、圈地测量面积与周长，支持千米/英里/亩/公顷换算与分享链接还原，双击结束测量。",
+    category: "calc",
+    keywords: ["地图测距", "在线测距", "地图测量距离", "地图测面积", "圈地面积", "测亩", "亩数测量"],
+    status: "live",
+  },
 ];
 
 // 分类落地页文案（/category/[cat]/）
@@ -229,6 +269,11 @@ const relatedMap: Record<string, string[]> = {
   "geometry-tools": ["buffer", "area-calculator", "geojson-editor", "geojson-formatter"],
   "projection-converter": ["utm-converter", "coordinate-converter", "batch-coordinate-converter", "coordinate-picker"],
   "geojson-editor": ["geojson-viewer", "geometry-tools", "geojson-export", "area-calculator"],
+  "geojson-to-shp": ["shapefile-viewer", "geojson-export", "geojson-viewer", "geojson-formatter"],
+  "map-measure": ["distance-calculator", "area-calculator", "coordinate-picker", "geojson-editor"],
+  "reverse-geocode": ["coordinate-picker", "coordinate-converter", "batch-coordinate-converter", "map-measure"],
+  "geocode": ["reverse-geocode", "batch-coordinate-converter", "csv-to-geojson", "coordinate-converter"],
+  "heatmap-generator": ["geojson-viewer", "csv-to-geojson", "map-measure", "geojson-editor"],
 };
 
 export function getRelatedTools(slug: string, limit = 4): Tool[] {

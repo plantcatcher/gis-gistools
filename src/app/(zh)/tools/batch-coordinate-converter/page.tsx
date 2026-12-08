@@ -5,7 +5,7 @@ import { BatchConverter } from "@/components/tools/BatchConverter";
 
 const title = "批量坐标转换";
 const description =
-  "批量上传 CSV 坐标数据，一键将 WGS84、GCJ02（火星坐标）、BD09（百度坐标）互转。支持自定义列名，结果可直接下载。浏览器端处理，数据不上传。";
+  "批量上传 Excel / CSV 坐标数据，一键将 WGS84、GCJ02（火星坐标）、BD09（百度坐标）互转。直接读取 xlsx 文件，结果可下载为 Excel 或 CSV。浏览器端处理，数据不上传。";
 
 export const metadata: Metadata = {
   title,
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
 
 const faqs: Faq[] = [
   {
-    q: "CSV 格式有什么要求？",
-    a: "CSV 第一行必须是表头，用逗号分隔，并包含经度和纬度两列（默认列名为 lng 和 lat，可在配置区自定义）。其余每行为一条坐标记录。支持双引号包裹的字段，常见于名称中包含逗号的情况。你可以从 Excel 另存为 CSV 后直接上传。",
+    q: "支持 Excel 文件吗？",
+    a: "支持。直接上传 .xlsx 或 .xls 文件即可，无需先另存为 CSV。工具会读取第一个工作表，第一行作为表头，需包含经度和纬度两列（默认列名为 lng 和 lat，可在配置区自定义）。转换结果可下载为 Excel（.xlsx）或 CSV。",
   },
   {
     q: "支持多少条数据？",
@@ -57,11 +57,14 @@ export default function Page() {
         <>
           <p>
             切换到「粘贴 CSV」可直接在文本框输入或粘贴坐标数据；切换到「上传文件」可选择本地
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.xlsx</code> /
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.xls</code> /
             <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.csv</code> /
             <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.txt</code>
-            文件。CSV 第一行为表头，需包含经纬度列（默认列名
+            文件。第一行为表头，需包含经纬度列（默认列名
             <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">lng</code>、
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">lat</code>，可在配置区修改）。
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">lat</code>，可在配置区修改）；
+            Excel 文件读取第一个工作表。
           </p>
           <p>
             在配置区选择源坐标系与目标坐标系，点击「开始转换」即可。结果表格保留原始列并追加转换后的经纬度列（列名加目标坐标系后缀，如

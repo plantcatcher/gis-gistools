@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { sphericalArea, formatArea, type AreaUnit } from "@/lib/geo";
+import { readHashState } from "@/lib/share";
+import { ShareButton } from "@/components/ShareButton";
 import { useLang, useT } from "@/components/LangProvider";
 
 const copy = {
@@ -59,6 +61,18 @@ export function AreaCalculator() {
     { lng: "116.404", lat: "39.815" },
   ]);
   const [unit, setUnit] = useState<AreaUnit>("km2");
+
+  // 分享链接还原：#s={"p":[[lng,lat],...]}
+  useEffect(() => {
+    const shared = readHashState<{ p?: [number, number][] }>();
+    if (shared?.p && shared.p.length >= 3) {
+      const pts = shared.p
+        .filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+        .map(([lng, lat]) => ({ lng: String(lng), lat: String(lat) }));
+      if (pts.length >= 3) setPts(pts);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const update = (i: number, key: "lng" | "lat", v: string) => {
     setPts((prev) => prev.map((p, idx) => (idx === i ? { ...p, [key]: v } : p)));
@@ -143,19 +157,28 @@ export function AreaCalculator() {
         ) : (
           <p className="text-sm text-slate-400">{t.liveCalc}</p>
         )}
-        <div className="inline-flex flex-wrap justify-end gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
-          {units.map((u) => (
-            <button
-              key={u}
-              type="button"
-              onClick={() => setUnit(u)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                unit === u ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              {unitText[u]}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <ShareButton
+            getState={() => ({
+              p: pts
+                .map((p) => [parseFloat(p.lng), parseFloat(p.lat)] as [number, number])
+                .filter(([lo, la]) => Number.isFinite(lo) && Number.isFinite(la)),
+            })}
+          />
+          <div className="inline-flex flex-wrap justify-end gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
+            {units.map((u) => (
+              <button
+                key={u}
+                type="button"
+                onClick={() => setUnit(u)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  unit === u ? "bg-white text-brand-700 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                {unitText[u]}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

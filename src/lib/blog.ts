@@ -12,6 +12,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "administrative-boundary-data-guide",
+    title: "行政区划边界数据：来源、坐标系与常见用法",
+    description: "省市区县边界数据从哪来、GCJ02 与 WGS84 的区别、GeoJSON/Shapefile/KML 格式怎么选，以及在 Web 地图开发中的典型用法。",
+    date: "2026-12-09",
+    category: "数据下载",
+    tags: ["行政区划", "边界数据", "GeoJSON", "Shapefile", "GCJ02"],
+    content: "## 行政区划边界数据：来源、坐标系与常见用法\n\n做区域统计可视化、按行政区筛选数据、绘制省市分布图时，第一需要的往往就是行政区划边界。本文梳理边界数据的来源、坐标系差异与格式选择。\n\n### 数据从哪来\n\n国内可用的行政区划边界主要有三个来源：\n\n1. **高德 / 百度的行政区划服务**：覆盖全国省、地、县三级，更新及时，坐标系为 GCJ02（火星坐标）。阿里 DataV.GeoAtlas 把这套数据整理成了便捷的 GeoJSON 接口，本站边界数据即来源于此。\n2. **自然资源部标准地图**：法定权威版本，但以图片或测绘成果形式发布，不直接提供矢量下载。\n3. **OpenStreetMap 社区数据**：全球覆盖，坐标系 WGS84，国内区划完整度因地区而异。\n\n> 提示：网页可视化、数据筛选等用途，高德系数据完全够用；涉及出版物、官方文件的地图，必须使用标准地图并标注审图号。\n\n### GCJ02 与 WGS84 的区别\n\n国内互联网地图（高德、腾讯）使用 GCJ02 坐标系，在 WGS84 基础上做了非线性偏移，偏差约 50-500 米。因此：\n\n- 边界数据要**叠到高德 / 腾讯底图**上：直接用 GCJ02 版本，零偏移。\n- 要**叠到 OSM / Mapbox 等全球底图**，或与 GPS 轨迹、国外数据叠加：选 WGS84 版本。\n- Shapefile 进 QGIS / ArcGIS：选 WGS84（GIS 软件默认坐标系）。\n\n如果拿到手的边界与底图整体偏移几百米，十有八九是坐标系不匹配，用[坐标转换工具](/tools/coordinate-converter/)批量处理即可。\n\n### 格式怎么选\n\n- **GeoJSON**：Web 开发事实标准，Mapbox GL / Leaflet / OpenLayers 直接加载，文本格式可预览可编辑。\n- **Shapefile**：桌面 GIS（QGIS / ArcGIS）的通用格式，一个图层由 shp / shx / dbf / prj 多文件组成，注意属性表编码（本站输出为 UTF-8 并附 .cpg 声明，中文不乱码）。\n- **KML**：Google Earth 与奥维互动地图的标准格式，适合野外作业与分享。\n\n### 典型用法\n\n1. **区域下钻图**：省级 GeoJSON 上色渲染，点击下钻到市级。\n2. **空间筛选**：用边界多边形做点在面内判断，筛出某市范围内的 POI。\n3. **面积与周长量算**：球面多边形公式直接对边界计算（本站区划页面已内置）。\n\n需要哪个区划的边界，直接在[行政区划边界下载](/boundaries/)页面逐级浏览，或搜索「地名 + 边界」直达对应页面。"
+  },
+  {
     slug: "coordinate-conversion-guide",
     title: "WGS84、GCJ02、BD09 坐标系详解与转换指南",
     description: "深入理解国内三大坐标系的区别、偏移原理，以及如何正确进行坐标转换。",

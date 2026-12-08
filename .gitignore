@@ -22,3 +22,11 @@
 
 # TypeScript 构建缓存
 *.tsbuildinfo
+
+# 区划爬取缓存与日志（可重新生成）
+/scripts/.cache-full
+/scripts/fetch-progress.log
+/scripts/fetch-errors.json
+
+# Claude Code 本地配置
+.claude/

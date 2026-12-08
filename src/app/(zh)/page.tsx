@@ -16,10 +16,13 @@ const categoryIntros: Record<ToolCategory, string> = {
 
 const quickLinks = [
   { label: "经纬度转换", href: "/tools/coordinate-converter/" },
-  { label: "两点距离", href: "/tools/distance-calculator/" },
-  { label: "GeoJSON 查看", href: "/tools/geojson-viewer/" },
-  { label: "KML 转 GeoJSON", href: "/tools/kml-to-geojson/" },
-  { label: "地图取点", href: "/tools/coordinate-picker/" },
+  { label: "地图测距测面", href: "/tools/map-measure/" },
+  { label: "行政区划边界下载", href: "/boundaries/" },
+  { label: "热力图生成器", href: "/tools/heatmap-generator/" },
+  { label: "地址转经纬度", href: "/tools/geocode/" },
+  { label: "Excel 批量坐标转换", href: "/tools/batch-coordinate-converter/" },
+  { label: "GeoJSON 转 SHP", href: "/tools/geojson-to-shp/" },
+  { label: "经纬度查地址", href: "/tools/reverse-geocode/" },
 ];
 
 export default function Home() {

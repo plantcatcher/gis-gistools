@@ -40,6 +40,7 @@ export function Header({ lang }: { lang: Lang }) {
             {/* 博客与更新日志只有中文内容，英文站不展示入口 */}
             {lang === "zh" && (
               <>
+                <Link href="/boundaries/" className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
                 <Link href="/blog/" className="transition hover:text-brand-600">{c.nav.blog}</Link>
                 <Link href="/changelog/" className="transition hover:text-brand-600">{c.nav.changelog}</Link>
               </>

@@ -9,6 +9,39 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "1.9.0",
+    date: "2026-12-09",
+    type: "feature",
+    title: "阶段10：地址转经纬度与热力图生成器",
+    items: [
+      "新增「地址转经纬度」工具：地理编码批量查询（每行一个地址），基于 OpenStreetMap Nominatim 无需密钥，结果含 GCJ02 / BD09 换算列，可下载 CSV / GeoJSON",
+      "新增「热力图生成器」：粘贴或上传 CSV / GeoJSON 点数据一键生成交互热力图，GPU 渲染支持数十万点，权重列、半径/强度/透明度调节、OSM/高德底图切换与 PNG 导出",
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-09",
+    type: "feature",
+    title: "阶段9：行政区划边界下载与逆地理编码",
+    items: [
+      "新增「行政区划边界」数据板块：全国省、地、县三级 3000+ 区划边界免费下载，支持 GeoJSON（GCJ02 / WGS84）、Shapefile、KML 四种格式",
+      "每个区划独立页面：在线地图预览（默认高德底图零偏移）、面积与周长自动计算、面包屑与下辖子区划导航，数据来源于高德行政区划",
+      "新增「逆地理编码」工具：输入或地图拾取经纬度查询详细地址，基于 OpenStreetMap Nominatim，无需密钥，支持地址分级组成查看与一键复制",
+    ],
+  },
+  {
+    version: "1.7.0",
+    date: "2026-12-09",
+    type: "feature",
+    title: "阶段8：Excel 批量转换、GeoJSON 转 SHP、地图测距与分享链接",
+    items: [
+      "「批量坐标转换」升级支持 Excel：直接上传 .xlsx / .xls 文件（读取第一个工作表），转换结果可下载为 Excel 或 CSV",
+      "新增「GeoJSON 转 Shapefile」工具：浏览器端生成 .shp/.shx/.dbf/.prj 打包下载，属性 UTF-8 编码中文不乱码，可直接用于 QGIS / ArcGIS",
+      "新增「地图测距测面」工具：在地图上连点测距、圈地测面，支持亩/公顷/英里等单位与分段显示，双击结束测量",
+      "新增「复制分享链接」：坐标转换、两点距离、面积计算、坐标拾取、地图测距的输入会编码进链接（URL hash），打开链接即还原，数据不经过服务器",
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-08-07",
     type: "feature",
