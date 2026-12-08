@@ -9,6 +9,38 @@ import {
   geometryStats,
   stringifyGeoJSON,
 } from "@/lib/geo/geojson-utils";
+import { useT } from "@/components/LangProvider";
+
+const copy = {
+  zh: {
+    onlyShpZip: "仅支持 .shp 或 .zip 文件（zip 内需包含 shp + dbf + shx）",
+    noFeatures: "解析成功，但未发现任何要素",
+    parseFailed: "Shapefile 解析失败，请确认文件完整（shp / dbf / shx 齐全）且 zip 未损坏",
+    selected: (name: string) => `已选择：${name}`,
+    dropHint: "拖拽 .shp 或 .zip 文件到此处",
+    supportedHint: "支持单文件 .shp，或包含 shp + dbf + shx 的 .zip 压缩包",
+    chooseFile: "选择文件",
+    parsing: "正在解析 Shapefile，请稍候…",
+    parseSuccess: (n: number) => `解析成功，共 ${n} 个要素`,
+    featureCount: (n: number) => `要素 ${n}`,
+    exportGeoJson: "导出为 GeoJSON",
+    attributeTable: (n: number) => `属性表（${n} 个要素）`,
+  },
+  en: {
+    onlyShpZip: "Only .shp or .zip files are supported (zip must contain shp + dbf + shx)",
+    noFeatures: "Parsed successfully, but no features were found",
+    parseFailed: "Failed to parse the Shapefile. Make sure the file is complete (shp / dbf / shx) and the zip is not damaged.",
+    selected: (name: string) => `Selected: ${name}`,
+    dropHint: "Drag a .shp or .zip file here",
+    supportedHint: "Supports a single .shp file, or a .zip containing shp + dbf + shx",
+    chooseFile: "Choose file",
+    parsing: "Parsing Shapefile, please wait…",
+    parseSuccess: (n: number) => `Parsed successfully, ${n} features in total`,
+    featureCount: (n: number) => `${n} features`,
+    exportGeoJson: "Export as GeoJSON",
+    attributeTable: (n: number) => `Attribute table (${n} features)`,
+  },
+};
 
 /** 格式化属性单元格的显示值 */
 function formatPropValue(v: unknown): string {
@@ -18,6 +50,7 @@ function formatPropValue(v: unknown): string {
 }
 
 export function ShapefileViewer() {
+  const t = useT(copy);
   const [fc, setFc] = useState<FeatureCollection | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -44,7 +77,7 @@ export function ShapefileViewer() {
     setError("");
     const name = file.name.toLowerCase();
     if (!name.endsWith(".shp") && !name.endsWith(".zip")) {
-      setError("仅支持 .shp 或 .zip 文件（zip 内需包含 shp + dbf + shx）");
+      setError(t.onlyShpZip);
       return;
     }
     setLoading(true);
@@ -62,12 +95,12 @@ export function ShapefileViewer() {
         features: collections.flatMap((c) => c.features ?? []),
       };
       if (merged.features.length === 0) {
-        setError("解析成功，但未发现任何要素");
+        setError(t.noFeatures);
       } else {
         setFc(merged);
       }
     } catch {
-      setError("Shapefile 解析失败，请确认文件完整（shp / dbf / shx 齐全）且 zip 未损坏");
+      setError(t.parseFailed);
     } finally {
       setLoading(false);
     }
@@ -103,13 +136,13 @@ export function ShapefileViewer() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 7.5m0 0L7.5 12M12 7.5V21" />
         </svg>
         <p className="mt-3 text-sm font-medium text-slate-700">
-          {fileName ? `已选择：${fileName}` : "拖拽 .shp 或 .zip 文件到此处"}
+          {fileName ? t.selected(fileName) : t.dropHint}
         </p>
         <p className="mt-1 text-xs text-slate-400">
-          支持单文件 .shp，或包含 shp + dbf + shx 的 .zip 压缩包
+          {t.supportedHint}
         </p>
         <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-          选择文件
+          {t.chooseFile}
           <input
             ref={fileInputRef}
             type="file"
@@ -131,12 +164,12 @@ export function ShapefileViewer() {
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
-          正在解析 Shapefile，请稍候…
+          {t.parsing}
         </div>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!loading && !error && fc && (
-        <p className="text-sm text-green-600">解析成功，共 {featureCount} 个要素</p>
+        <p className="text-sm text-green-600">{t.parseSuccess(featureCount)}</p>
       )}
 
       {/* 解析结果 */}
@@ -145,7 +178,7 @@ export function ShapefileViewer() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                要素 {featureCount}
+                {t.featureCount(featureCount)}
               </span>
               {Object.entries(stats).map(([type, count]) => (
                 <span key={type} className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
@@ -154,7 +187,7 @@ export function ShapefileViewer() {
               ))}
             </div>
             <button type="button" onClick={handleExport} className="btn-primary">
-              导出为 GeoJSON
+              {t.exportGeoJson}
             </button>
           </div>
 
@@ -163,7 +196,7 @@ export function ShapefileViewer() {
           {/* 属性表 */}
           <div>
             <p className="mb-2 text-sm font-medium text-slate-700">
-              属性表（{featureCount} 个要素）
+              {t.attributeTable(featureCount)}
             </p>
             <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="min-w-full divide-y divide-slate-200 text-sm">

@@ -3,19 +3,91 @@
 import { useRef, useState } from "react";
 import { convertAll, type CoordSystem } from "@/lib/coord";
 import { downloadText, readFileAsText } from "@/lib/geo";
+import { useLang, useT } from "@/components/LangProvider";
 
 // 坐标系选项
-const systems: { key: CoordSystem; label: string; desc: string }[] = [
-  { key: "WGS84", label: "WGS84", desc: "GPS · 国际标准" },
-  { key: "GCJ02", label: "GCJ02", desc: "国测局 · 高德 · 腾讯" },
-  { key: "BD09", label: "BD09", desc: "百度地图" },
+const systems: { key: CoordSystem; label: string; desc: Record<"zh" | "en", string> }[] = [
+  { key: "WGS84", label: "WGS84", desc: { zh: "GPS · 国际标准", en: "GPS · international standard" } },
+  { key: "GCJ02", label: "GCJ02", desc: { zh: "国测局 · 高德 · 腾讯", en: "State Bureau of Surveying · Amap · Tencent" } },
+  { key: "BD09", label: "BD09", desc: { zh: "百度地图", en: "Baidu Maps" } },
 ];
 
 // 默认示例 CSV
-const SAMPLE_CSV = `name,lng,lat
+const SAMPLE_CSV = {
+  zh: `name,lng,lat
 天安门,116.404,39.915
 外滩,121.474,31.230
-西湖,120.155,30.274`;
+西湖,120.155,30.274`,
+  en: `name,lng,lat
+Tiananmen Square,116.404,39.915
+The Bund,121.474,31.230
+West Lake,120.155,30.274`,
+};
+
+const copy = {
+  zh: {
+    pasteCsv: "粘贴 CSV",
+    uploadFile: "上传文件",
+    loadSample: "载入示例",
+    clear: "清空",
+    pastePlaceholder: "第一行为表头，逗号分隔，包含经纬度列，例如：\nname,lng,lat\n天安门,116.404,39.915",
+    uploadHint: "点击上传 CSV / TXT 文件",
+    uploadNote: "支持 .csv / .txt 格式，第一行为表头",
+    loadedFile: "已载入文件：",
+    fromSystem: "源坐标系",
+    toSystem: "目标坐标系",
+    lngCol: "经度列名",
+    latCol: "纬度列名",
+    convert: "开始转换",
+    total: (n: number) => `总计 ${n}`,
+    success: (n: number) => `成功 ${n}`,
+    failed: (n: number) => `失败 ${n}`,
+    downloadCsv: "下载 CSV",
+    systemOption: (label: string, desc: string) => `${label}（${desc}）`,
+    previewTitle: (n: number, full: boolean) => `结果预览（前 ${n} 行${full ? "，完整结果请下载" : ""}）`,
+    errFileType: "仅支持 .csv 或 .txt 文件",
+    errFileRead: "文件读取失败，请重试",
+    errNoData: "请输入或上传 CSV 数据",
+    errNoRows: "CSV 至少需要表头行和一行数据",
+    errNoLngCol: (col: string, headers: string) => `找不到经度列「${col}」，请检查列名。当前表头：${headers}`,
+    errNoLatCol: (col: string, headers: string) => `找不到纬度列「${col}」，请检查列名。当前表头：${headers}`,
+    errEmptyCoord: "经纬度为空",
+    errNotNumber: "经纬度非数字",
+    errLngRange: "经度超出范围",
+    errLatRange: "纬度超出范围",
+  },
+  en: {
+    pasteCsv: "Paste CSV",
+    uploadFile: "Upload file",
+    loadSample: "Load sample",
+    clear: "Clear",
+    pastePlaceholder: "The first row is a header, comma-separated, including longitude and latitude columns, e.g.:\nname,lng,lat\nTiananmen Square,116.404,39.915",
+    uploadHint: "Click to upload a CSV / TXT file",
+    uploadNote: "Supports .csv / .txt format; the first row is a header",
+    loadedFile: "Loaded file: ",
+    fromSystem: "Source coordinate system",
+    toSystem: "Target coordinate system",
+    lngCol: "Longitude column",
+    latCol: "Latitude column",
+    convert: "Convert",
+    total: (n: number) => `Total ${n}`,
+    success: (n: number) => `Success ${n}`,
+    failed: (n: number) => `Failed ${n}`,
+    downloadCsv: "Download CSV",
+    systemOption: (label: string, desc: string) => `${label} (${desc})`,
+    previewTitle: (n: number, full: boolean) => `Result preview (first ${n} rows${full ? "; download for full results" : ""})`,
+    errFileType: "Only .csv or .txt files are supported",
+    errFileRead: "Failed to read file; please try again",
+    errNoData: "Please enter or upload CSV data",
+    errNoRows: "CSV must contain a header row and at least one data row",
+    errNoLngCol: (col: string, headers: string) => `Longitude column "${col}" not found; please check the column name. Current headers: ${headers}`,
+    errNoLatCol: (col: string, headers: string) => `Latitude column "${col}" not found; please check the column name. Current headers: ${headers}`,
+    errEmptyCoord: "Longitude or latitude is empty",
+    errNotNumber: "Longitude or latitude is not a number",
+    errLngRange: "Longitude out of range",
+    errLatRange: "Latitude out of range",
+  },
+};
 
 type Tab = "paste" | "upload";
 
@@ -99,8 +171,10 @@ function escapeCSVField(value: string): string {
 }
 
 export function BatchConverter() {
+  const lang = useLang();
+  const t = useT(copy);
   const [tab, setTab] = useState<Tab>("paste");
-  const [text, setText] = useState(SAMPLE_CSV);
+  const [text, setText] = useState(SAMPLE_CSV[lang]);
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
 
@@ -119,7 +193,7 @@ export function BatchConverter() {
     setFileError("");
     const name = file.name.toLowerCase();
     if (!name.endsWith(".csv") && !name.endsWith(".txt")) {
-      setFileError("仅支持 .csv 或 .txt 文件");
+      setFileError(t.errFileType);
       return;
     }
     try {
@@ -129,7 +203,7 @@ export function BatchConverter() {
       setResult(null);
       setError("");
     } catch {
-      setFileError("文件读取失败，请重试");
+      setFileError(t.errFileRead);
     }
   };
 
@@ -140,13 +214,13 @@ export function BatchConverter() {
 
     const trimmed = text.trim();
     if (!trimmed) {
-      setError("请输入或上传 CSV 数据");
+      setError(t.errNoData);
       return;
     }
 
     const rows = parseCSV(trimmed);
     if (rows.length < 2) {
-      setError("CSV 至少需要表头行和一行数据");
+      setError(t.errNoRows);
       return;
     }
 
@@ -157,15 +231,11 @@ export function BatchConverter() {
     const latIdx = headers.indexOf(latColName);
 
     if (lngIdx === -1) {
-      setError(
-        `找不到经度列「${lngColName}」，请检查列名。当前表头：${headers.join(", ")}`
-      );
+      setError(t.errNoLngCol(lngColName, headers.join(", ")));
       return;
     }
     if (latIdx === -1) {
-      setError(
-        `找不到纬度列「${latColName}」，请检查列名。当前表头：${headers.join(", ")}`
-      );
+      setError(t.errNoLatCol(latColName, headers.join(", ")));
       return;
     }
 
@@ -194,13 +264,13 @@ export function BatchConverter() {
       let err = "";
 
       if (lngStr === "" || latStr === "") {
-        err = "经纬度为空";
+        err = t.errEmptyCoord;
       } else if (Number.isNaN(lng) || Number.isNaN(lat)) {
-        err = "经纬度非数字";
+        err = t.errNotNumber;
       } else if (lng < -180 || lng > 180) {
-        err = "经度超出范围";
+        err = t.errLngRange;
       } else if (lat < -90 || lat > 90) {
-        err = "纬度超出范围";
+        err = t.errLatRange;
       } else {
         const all = convertAll({ lng, lat }, from);
         const target = all[to];
@@ -252,18 +322,18 @@ export function BatchConverter() {
     <div className="space-y-5">
       {/* Tab 切换：粘贴 CSV / 上传文件 */}
       <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-        {(["paste", "upload"] as Tab[]).map((t) => (
+        {(["paste", "upload"] as Tab[]).map((tabKey) => (
           <button
-            key={t}
+            key={tabKey}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(tabKey)}
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition ${
-              tab === t
+              tab === tabKey
                 ? "bg-white text-brand-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
-            {t === "paste" ? "粘贴 CSV" : "上传文件"}
+            {tabKey === "paste" ? t.pasteCsv : t.uploadFile}
           </button>
         ))}
       </div>
@@ -274,10 +344,10 @@ export function BatchConverter() {
           <div className="flex items-center justify-end gap-3">
             <button
               type="button"
-              onClick={() => setText(SAMPLE_CSV)}
+              onClick={() => setText(SAMPLE_CSV[lang])}
               className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
             >
-              载入示例
+              {t.loadSample}
             </button>
             <button
               type="button"
@@ -288,13 +358,13 @@ export function BatchConverter() {
               }}
               className="text-xs font-medium text-slate-500 transition hover:text-slate-700"
             >
-              清空
+              {t.clear}
             </button>
           </div>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={"第一行为表头，逗号分隔，包含经纬度列，例如：\nname,lng,lat\n天安门,116.404,39.915"}
+            placeholder={t.pastePlaceholder}
             spellCheck={false}
             className="input-field font-mono text-xs h-48"
           />
@@ -308,8 +378,8 @@ export function BatchConverter() {
             <svg className="h-8 w-8 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 7.5m0 0L7.5 12M12 7.5V21" />
             </svg>
-            <p className="mt-3 text-sm font-medium text-slate-700">点击上传 CSV / TXT 文件</p>
-            <p className="mt-1 text-xs text-slate-400">支持 .csv / .txt 格式，第一行为表头</p>
+            <p className="mt-3 text-sm font-medium text-slate-700">{t.uploadHint}</p>
+            <p className="mt-1 text-xs text-slate-400">{t.uploadNote}</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -326,7 +396,7 @@ export function BatchConverter() {
           {fileName && (
             <div className="space-y-2">
               <p className="text-xs text-slate-500">
-                已载入文件：<span className="font-medium text-slate-700">{fileName}</span>
+                {t.loadedFile}<span className="font-medium text-slate-700">{fileName}</span>
               </p>
               <textarea
                 value={text}
@@ -342,7 +412,7 @@ export function BatchConverter() {
       {/* 配置区 */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <label className="block">
-          <span className="mb-1 block text-xs text-slate-500">源坐标系</span>
+          <span className="mb-1 block text-xs text-slate-500">{t.fromSystem}</span>
           <select
             value={from}
             onChange={(e) => setFrom(e.target.value as CoordSystem)}
@@ -350,13 +420,13 @@ export function BatchConverter() {
           >
             {systems.map((s) => (
               <option key={s.key} value={s.key}>
-                {s.label}（{s.desc}）
+                {t.systemOption(s.label, s.desc[lang])}
               </option>
             ))}
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-slate-500">目标坐标系</span>
+          <span className="mb-1 block text-xs text-slate-500">{t.toSystem}</span>
           <select
             value={to}
             onChange={(e) => setTo(e.target.value as CoordSystem)}
@@ -364,13 +434,13 @@ export function BatchConverter() {
           >
             {systems.map((s) => (
               <option key={s.key} value={s.key}>
-                {s.label}（{s.desc}）
+                {t.systemOption(s.label, s.desc[lang])}
               </option>
             ))}
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-slate-500">经度列名</span>
+          <span className="mb-1 block text-xs text-slate-500">{t.lngCol}</span>
           <input
             type="text"
             value={lngCol}
@@ -380,7 +450,7 @@ export function BatchConverter() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-slate-500">纬度列名</span>
+          <span className="mb-1 block text-xs text-slate-500">{t.latCol}</span>
           <input
             type="text"
             value={latCol}
@@ -394,7 +464,7 @@ export function BatchConverter() {
       {/* 转换按钮 + 错误提示 */}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={handleConvert} className="btn-primary">
-          开始转换
+          {t.convert}
         </button>
         {error && <p className="text-sm text-red-600">{error}</p>}
       </div>
@@ -406,13 +476,13 @@ export function BatchConverter() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                总计 {result.total}
+                {t.total(result.total)}
               </span>
               <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                成功 {result.success}
+                {t.success(result.success)}
               </span>
               <span className="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-600">
-                失败 {result.failed}
+                {t.failed(result.failed)}
               </span>
               <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                 {from} → {to}
@@ -423,14 +493,14 @@ export function BatchConverter() {
               onClick={handleDownload}
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              下载 CSV
+              {t.downloadCsv}
             </button>
           </div>
 
           {/* 结果表格（前 100 行预览） */}
           <div>
             <p className="mb-2 text-sm font-medium text-slate-700">
-              结果预览（前 {previewRows.length} 行{result.total > 100 ? "，完整结果请下载" : ""}）
+              {t.previewTitle(previewRows.length, result.total > 100)}
             </p>
             <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="min-w-full divide-y divide-slate-200 text-sm">

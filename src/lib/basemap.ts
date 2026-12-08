@@ -47,6 +47,8 @@ export type BasemapCoord = "WGS84" | "GCJ02";
 export interface BasemapDef {
   id: BasemapId;
   name: string;
+  /** 英文界面显示名 */
+  nameEn: string;
   /** 该底图瓦片所遵循的坐标系，拾取到的坐标即属此系 */
   coord: BasemapCoord;
   /** raster 瓦片模板，按顺序 failover */
@@ -61,6 +63,7 @@ export const BASEMAPS: Record<BasemapId, BasemapDef> = {
   osm: {
     id: "osm",
     name: "OSM / CARTO（全球）",
+    nameEn: "OSM / CARTO (Global)",
     coord: "WGS84",
     tiles: BASEMAP_TILES,
     attribution: BASEMAP_ATTRIBUTION,
@@ -70,6 +73,7 @@ export const BASEMAPS: Record<BasemapId, BasemapDef> = {
   amap: {
     id: "amap",
     name: "高德地图（国内）",
+    nameEn: "AMap (China)",
     coord: "GCJ02",
     tiles: [
       "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}",
@@ -82,6 +86,11 @@ export const BASEMAPS: Record<BasemapId, BasemapDef> = {
     domestic: true,
   },
 };
+
+/** 按语言取底图显示名 */
+export function basemapName(id: BasemapId, lang: "zh" | "en"): string {
+  return lang === "en" ? BASEMAPS[id].nameEn : BASEMAPS[id].name;
+}
 
 /** 按底图 id 生成 MapLibre StyleSpecification */
 export function basemapStyleFor(id: BasemapId): StyleSpecification {

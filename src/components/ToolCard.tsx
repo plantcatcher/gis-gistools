@@ -1,5 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { categoryLabels, type Tool, type ToolCategory } from "@/lib/tools";
+import type { ToolCategory } from "@/lib/tools";
+import { categoryLabel, type ToolCardData } from "@/lib/tools.i18n";
+import { pathPrefix } from "@/lib/i18n";
+import { useLang } from "@/components/LangProvider";
+
+const copy = { zh: { open: "打开工具", soon: "即将上线" }, en: { open: "Open tool", soon: "Coming soon" } };
 
 const categoryConfig: Record<ToolCategory, { color: string; bg: string; border: string; icon: string }> = {
   coord: {
@@ -28,9 +35,10 @@ const categoryConfig: Record<ToolCategory, { color: string; bg: string; border: 
   },
 };
 
-export function ToolCard({ tool }: { tool: Tool }) {
-  const live = tool.status === "live";
-  const href = live ? `/tools/${tool.slug}/` : undefined;
+export function ToolCard({ tool }: { tool: ToolCardData }) {
+  const lang = useLang();
+  const live = tool.live;
+  const href = live ? `${pathPrefix(lang)}/tools/${tool.slug}/` : undefined;
   const config = categoryConfig[tool.category];
 
   const inner = (
@@ -43,11 +51,9 @@ export function ToolCard({ tool }: { tool: Tool }) {
           <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d={config.icon} />
           </svg>
-          {categoryLabels[tool.category]}
+          {categoryLabel(tool.category, lang)}
         </span>
-        {!live && (
-          <span className="font-mono text-xs text-slate-500">SOON</span>
-        )}
+        {!live && <span className="font-mono text-xs text-slate-500">{copy[lang].soon}</span>}
       </div>
       <h3 className="relative mt-3 font-semibold text-slate-100 transition group-hover:text-cyan-300">
         {tool.title}
@@ -56,7 +62,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
       {live && (
         <span className="relative mt-4 inline-flex items-center gap-1 font-mono text-sm text-cyan-400">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-cyan-400 animate-glow-pulse" />
-          打开工具
+          {copy[lang].open}
           <svg className="h-4 w-4 transition group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
           </svg>

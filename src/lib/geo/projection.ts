@@ -19,8 +19,9 @@ export function gkDef(band: GkBand, zone: number): string {
   return `+proj=tmerc +lat_0=0 +lon_0=${lon0} +k=1 +x_0=500000 +y_0=0 +ellps=GRS80 +units=m +no_defs`;
 }
 
-export function gkName(band: GkBand, zone: number): string {
+export function gkName(band: GkBand, zone: number, lang: "zh" | "en" = "zh"): string {
   const lon0 = band === "3" ? 3 * zone : 6 * zone - 3;
+  if (lang === "en") return `CGCS2000 / Gauss-Krüger ${band}° zone ${zone} (central meridian ${lon0}°E)`;
   return `CGCS2000 / 高斯-克吕格 ${band}°带 第${zone}带 (中央经线 ${lon0}°E)`;
 }
 
@@ -39,13 +40,14 @@ export function gkForward(
   lng: number,
   lat: number,
   band: GkBand,
-  zone: number
+  zone: number,
+  lang: "zh" | "en" = "zh"
 ): { x: number; y: number; name: string } {
   const def = gkDef(band, zone);
   const code = `GK-${band}-${zone}`;
   if (!proj4.defs(code)) proj4.defs(code, def);
   const [x, y] = proj4("EPSG:4326", code, [lng, lat]) as [number, number];
-  return { x, y, name: gkName(band, zone) };
+  return { x, y, name: gkName(band, zone, lang) };
 }
 
 /** 高斯-克吕格（米） → WGS84 经纬度 */

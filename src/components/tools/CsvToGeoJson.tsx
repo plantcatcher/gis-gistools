@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { MapLibreMap } from "@/components/MapLibreMap";
+import { useLang, useT } from "@/components/LangProvider";
 import {
   stringifyGeoJSON,
   downloadText,
@@ -13,15 +14,88 @@ import {
 } from "@/lib/geo/geojson-utils";
 
 // 默认 CSV 示例：包含 name / lng / lat / population
-const DEFAULT_CSV = `name,lng,lat,population
+const SAMPLE_CSV = {
+  zh: `name,lng,lat,population
 天安门,116.404,39.915,100
 外滩,121.474,31.230,200
-西湖,120.155,30.274,150`;
+西湖,120.155,30.274,150`,
+  en: `name,lng,lat,population
+Tiananmen,116.404,39.915,100
+The Bund,121.474,31.230,200
+West Lake,120.155,30.274,150`,
+};
 
 // 经度列名候选（自动检测时按顺序匹配表头）
 const LNG_CANDIDATES = ["lng", "lon", "longitude", "long", "经度", "x"];
 // 纬度列名候选
 const LAT_CANDIDATES = ["lat", "latitude", "纬度", "y"];
+
+const copy = {
+  zh: {
+    pasteCsv: "粘贴 CSV",
+    uploadFile: "上传文件",
+    pastePlaceholder: "在此粘贴 CSV 文本，第一行为表头...",
+    uploadClick: "点击上传 .csv / .txt 文件",
+    uploadHint: "支持 CSV 格式，浏览器端解析，数据不上传",
+    loadedFile: "已加载文件：",
+    lngColumnLabel: "经度列名",
+    latColumnLabel: "纬度列名",
+    columnHint:
+      "留空或填写不匹配时，将自动从表头检测（lng / lon / longitude / 经度 等）。",
+    convert: "转换为 GeoJSON",
+    errEmpty: "请输入或上传 CSV 内容",
+    errTooFewLines: "CSV 至少需要一行表头和一行数据",
+    errNoLng:
+      "未找到经度列，请在配置中手动指定列名（自动检测 lng / lon / longitude / 经度）",
+    errNoLat:
+      "未找到纬度列，请在配置中手动指定列名（自动检测 lat / latitude / 纬度）",
+    errBadNumber: (line: number, lng: string, lat: string) =>
+      `第 ${line} 行经纬度无法解析为数字（经度="${lng}", 纬度="${lat}"）`,
+    errOutOfRange: (line: number) =>
+      `第 ${line} 行经纬度超出范围（经度需 -180~180，纬度需 -90~90）`,
+    errConvert: "CSV 转换失败，请检查输入",
+    errRead: "文件读取失败，请重试",
+    errCopy: "复制失败，请手动选择文本复制",
+    featureCount: (n: number) => `要素 ${n} 个`,
+    extraFieldsLabel: "属性字段：",
+    resultTitle: "转换结果",
+    copied: "已复制",
+    copy: "复制",
+    download: "下载 GeoJSON",
+  },
+  en: {
+    pasteCsv: "Paste CSV",
+    uploadFile: "Upload file",
+    pastePlaceholder: "Paste CSV text here; the first row is the header...",
+    uploadClick: "Click to upload a .csv / .txt file",
+    uploadHint: "Supports CSV. Parsed in your browser; data is never uploaded.",
+    loadedFile: "Loaded file: ",
+    lngColumnLabel: "Longitude column",
+    latColumnLabel: "Latitude column",
+    columnHint:
+      "If left blank or unmatched, columns are detected automatically from the header (lng / lon / longitude / x, etc.).",
+    convert: "Convert to GeoJSON",
+    errEmpty: "Enter or upload CSV content",
+    errTooFewLines: "CSV needs at least one header row and one data row",
+    errNoLng:
+      "No longitude column found. Set the column name manually in the options (auto-detects lng / lon / longitude / x).",
+    errNoLat:
+      "No latitude column found. Set the column name manually in the options (auto-detects lat / latitude / y).",
+    errBadNumber: (line: number, lng: string, lat: string) =>
+      `Row ${line}: coordinates are not numeric (longitude="${lng}", latitude="${lat}")`,
+    errOutOfRange: (line: number) =>
+      `Row ${line}: coordinates out of range (longitude must be -180~180, latitude -90~90)`,
+    errConvert: "CSV conversion failed. Check the input.",
+    errRead: "Failed to read the file. Please try again.",
+    errCopy: "Copy failed. Select the text and copy it manually.",
+    featureCount: (n: number) => `${n} features`,
+    extraFieldsLabel: "Properties:",
+    resultTitle: "Result",
+    copied: "Copied",
+    copy: "Copy",
+    download: "Download GeoJSON",
+  },
+};
 
 type TabKey = "paste" | "upload";
 
@@ -76,8 +150,10 @@ function detectColumn(headers: string[], candidates: string[]): string | null {
 }
 
 export function CsvToGeoJson() {
+  const lang = useLang();
+  const t = useT(copy);
   const [tab, setTab] = useState<TabKey>("paste");
-  const [text, setText] = useState(DEFAULT_CSV);
+  const [text, setText] = useState(SAMPLE_CSV[lang]);
   const [lngColumn, setLngColumn] = useState("lng");
   const [latColumn, setLatColumn] = useState("lat");
   const [result, setResult] = useState<FeatureCollection | null>(null);
@@ -124,7 +200,7 @@ export function CsvToGeoJson() {
     setExtraFields([]);
 
     if (!input.trim()) {
-      setError("请输入或上传 CSV 内容");
+      setError(t.errEmpty);
       return;
     }
 
@@ -136,21 +212,17 @@ export function CsvToGeoJson() {
         .filter((l) => l.trim() !== "");
 
       if (lines.length < 2) {
-        throw new Error("CSV 至少需要一行表头和一行数据");
+        throw new Error(t.errTooFewLines);
       }
 
       const headers = parseCSVLine(lines[0]);
       const { lngName, latName } = resolveColumns(headers);
 
       if (!lngName) {
-        throw new Error(
-          '未找到经度列，请在配置中手动指定列名（自动检测 lng / lon / longitude / 经度）'
-        );
+        throw new Error(t.errNoLng);
       }
       if (!latName) {
-        throw new Error(
-          '未找到纬度列，请在配置中手动指定列名（自动检测 lat / latitude / 纬度）'
-        );
+        throw new Error(t.errNoLat);
       }
 
       const lngIdx = headers.indexOf(lngName);
@@ -169,13 +241,11 @@ export function CsvToGeoJson() {
         const lat = Number(properties[latName]);
         if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
           throw new Error(
-            `第 ${i + 1} 行经纬度无法解析为数字（经度="${properties[lngName]}", 纬度="${properties[latName]}"）`
+            t.errBadNumber(i + 1, properties[lngName], properties[latName])
           );
         }
         if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
-          throw new Error(
-            `第 ${i + 1} 行经纬度超出范围（经度需 -180~180，纬度需 -90~90）`
-          );
+          throw new Error(t.errOutOfRange(i + 1));
         }
 
         features.push({
@@ -193,7 +263,7 @@ export function CsvToGeoJson() {
       // 记录除经纬度外的其他字段
       setExtraFields(headers.filter((h) => h !== lngName && h !== latName));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "CSV 转换失败，请检查输入");
+      setError(e instanceof Error ? e.message : t.errConvert);
       setResult(null);
     }
   };
@@ -208,7 +278,7 @@ export function CsvToGeoJson() {
       setText(content);
       convert(content);
     } catch {
-      setError("文件读取失败，请重试");
+      setError(t.errRead);
       setResult(null);
     }
   };
@@ -225,7 +295,7 @@ export function CsvToGeoJson() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      setError("复制失败，请手动选择文本复制");
+      setError(t.errCopy);
     }
   };
 
@@ -233,18 +303,18 @@ export function CsvToGeoJson() {
     <div className="space-y-5">
       {/* Tab 切换：粘贴 / 上传 */}
       <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-        {(["paste", "upload"] as TabKey[]).map((t) => (
+        {(["paste", "upload"] as TabKey[]).map((key) => (
           <button
-            key={t}
+            key={key}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(key)}
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition ${
-              tab === t
+              tab === key
                 ? "bg-white text-brand-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
-            {t === "paste" ? "粘贴 CSV" : "上传文件"}
+            {key === "paste" ? t.pasteCsv : t.uploadFile}
           </button>
         ))}
       </div>
@@ -255,7 +325,7 @@ export function CsvToGeoJson() {
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="在此粘贴 CSV 文本，第一行为表头..."
+            placeholder={t.pastePlaceholder}
             className="input-field font-mono text-xs h-48"
           />
         </div>
@@ -263,10 +333,10 @@ export function CsvToGeoJson() {
         <div className="space-y-3">
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-brand-400 hover:bg-brand-50">
             <span className="text-sm font-medium text-slate-700">
-              点击上传 .csv / .txt 文件
+              {t.uploadClick}
             </span>
             <span className="mt-1 text-xs text-slate-400">
-              支持 CSV 格式，浏览器端解析，数据不上传
+              {t.uploadHint}
             </span>
             <input
               type="file"
@@ -280,7 +350,7 @@ export function CsvToGeoJson() {
           </label>
           {fileName && (
             <p className="text-xs text-slate-500">
-              已加载文件：
+              {t.loadedFile}
               <span className="font-medium text-slate-700">{fileName}</span>
             </p>
           )}
@@ -294,7 +364,7 @@ export function CsvToGeoJson() {
             htmlFor="csv-lng-col"
             className="text-xs font-medium text-slate-600"
           >
-            经度列名
+            {t.lngColumnLabel}
           </label>
           <input
             id="csv-lng-col"
@@ -310,7 +380,7 @@ export function CsvToGeoJson() {
             htmlFor="csv-lat-col"
             className="text-xs font-medium text-slate-600"
           >
-            纬度列名
+            {t.latColumnLabel}
           </label>
           <input
             id="csv-lat-col"
@@ -323,11 +393,11 @@ export function CsvToGeoJson() {
         </div>
       </div>
       <p className="text-xs text-slate-400">
-        留空或填写不匹配时，将自动从表头检测（lng / lon / longitude / 经度 等）。
+        {t.columnHint}
       </p>
 
       <button type="button" onClick={handleConvert} className="btn-primary">
-        转换为 GeoJSON
+        {t.convert}
       </button>
 
       {/* 错误提示 */}
@@ -339,7 +409,7 @@ export function CsvToGeoJson() {
           {/* 统计信息 */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              要素 {result.features.length} 个
+              {t.featureCount(result.features.length)}
             </span>
             {stats &&
               Object.entries(stats).map(([type, count]) => (
@@ -355,7 +425,7 @@ export function CsvToGeoJson() {
           {/* 其他字段列表 */}
           {extraFields.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-500">属性字段：</span>
+              <span className="text-xs text-slate-500">{t.extraFieldsLabel}</span>
               {extraFields.map((f) => (
                 <span
                   key={f}
@@ -373,21 +443,21 @@ export function CsvToGeoJson() {
           {/* GeoJSON 文本 */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-700">转换结果</p>
+              <p className="text-sm font-medium text-slate-700">{t.resultTitle}</p>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleCopy}
                   className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
                 >
-                  {copied ? "已复制" : "复制"}
+                  {copied ? t.copied : t.copy}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownload}
                   className="inline-flex items-center rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-700"
                 >
-                  下载 GeoJSON
+                  {t.download}
                 </button>
               </div>
             </div>

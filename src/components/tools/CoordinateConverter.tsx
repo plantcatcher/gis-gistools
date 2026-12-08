@@ -10,14 +10,81 @@ import {
   type CoordSystem,
   type LngLat,
 } from "@/lib/coord";
+import { useT } from "@/components/LangProvider";
 
-const systems: { key: CoordSystem; label: string; desc: string }[] = [
-  { key: "WGS84", label: "WGS84", desc: "GPS · 国际标准" },
-  { key: "GCJ02", label: "GCJ02", desc: "国测局 · 高德 · 腾讯" },
-  { key: "BD09", label: "BD09", desc: "百度地图" },
-];
+const copy = {
+  zh: {
+    descWgs: "GPS · 国际标准",
+    descGcj: "国测局 · 高德 · 腾讯",
+    descBd: "百度地图",
+    inputSystem: "输入坐标系",
+    inputCoord: "输入坐标",
+    decimal: "十进制",
+    dms: "度分秒",
+    lng: "经度 (lng)",
+    lat: "纬度 (lat)",
+    lngPlaceholder: "如 116.404",
+    latPlaceholder: "如 39.915",
+    lngShort: "经度",
+    latShort: "纬度",
+    deg: "度",
+    min: "分",
+    sec: "秒",
+    east: "东经 E",
+    west: "西经 W",
+    north: "北纬 N",
+    south: "南纬 S",
+    errNumber: "请输入有效的数字",
+    errLngRange: "经度范围需在 -180 ~ 180 之间",
+    errLatRange: "纬度范围需在 -90 ~ 90 之间",
+    errDms: "请输入有效的度分秒",
+    liveHint: "实时转换，结果见下方",
+    clear: "清空",
+    waiting: "等待输入",
+    inputBadge: "输入",
+    copyLabel: "复制",
+    copied: "已复制",
+    decimalShort: "十进制",
+    dmsShort: "度分秒",
+  },
+  en: {
+    descWgs: "GPS · international standard",
+    descGcj: "Chinese survey bureau · AMap · Tencent",
+    descBd: "Baidu Maps",
+    inputSystem: "Input coordinate system",
+    inputCoord: "Input coordinates",
+    decimal: "Decimal degrees",
+    dms: "DMS",
+    lng: "Longitude (lng)",
+    lat: "Latitude (lat)",
+    lngPlaceholder: "e.g. 116.404",
+    latPlaceholder: "e.g. 39.915",
+    lngShort: "Longitude",
+    latShort: "Latitude",
+    deg: "Deg",
+    min: "Min",
+    sec: "Sec",
+    east: "East E",
+    west: "West W",
+    north: "North N",
+    south: "South S",
+    errNumber: "Please enter a valid number",
+    errLngRange: "Longitude must be between -180 and 180",
+    errLatRange: "Latitude must be between -90 and 90",
+    errDms: "Please enter a valid DMS value",
+    liveHint: "Converted live — results below",
+    clear: "Clear",
+    waiting: "Waiting for input",
+    inputBadge: "Input",
+    copyLabel: "Copy",
+    copied: "Copied",
+    decimalShort: "Decimal",
+    dmsShort: "DMS",
+  },
+};
 
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const t = useT(copy);
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -33,7 +100,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
       className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
     >
-      {copied ? "已复制" : label}
+      {copied ? t.copied : label}
     </button>
   );
 }
@@ -47,6 +114,7 @@ function ResultCard({
   value: LngLat;
   isSource: boolean;
 }) {
+  const t = useT(copy);
   const lngDms = formatDMS(toDMS(value.lng, false));
   const latDms = formatDMS(toDMS(value.lat, true));
   const copyText = `${value.lng.toFixed(6)},${value.lat.toFixed(6)}`;
@@ -62,23 +130,23 @@ function ResultCard({
             {sys.label}
             {isSource && (
               <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-                输入
+                {t.inputBadge}
               </span>
             )}
           </p>
           <p className="text-xs text-slate-400">{sys.desc}</p>
         </div>
-        <CopyButton text={copyText} label="复制" />
+        <CopyButton text={copyText} label={t.copyLabel} />
       </div>
       <dl className="mt-3 space-y-2 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-400">十进制</dt>
+          <dt className="text-slate-400">{t.decimalShort}</dt>
           <dd className="text-right font-mono text-slate-700">
             {formatDecimal(value.lng)}, {formatDecimal(value.lat)}
           </dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-400">度分秒</dt>
+          <dt className="text-slate-400">{t.dmsShort}</dt>
           <dd className="text-right font-mono text-slate-700">
             {lngDms}
             <br />
@@ -91,6 +159,7 @@ function ResultCard({
 }
 
 export function CoordinateConverter() {
+  const t = useT(copy);
   const [from, setFrom] = useState<CoordSystem>("WGS84");
   const [mode, setMode] = useState<"decimal" | "dms">("decimal");
 
@@ -106,6 +175,12 @@ export function CoordinateConverter() {
   const [latS, setLatS] = useState("54");
   const [latHemi, setLatHemi] = useState<"N" | "S">("N");
 
+  const systems: { key: CoordSystem; label: string; desc: string }[] = [
+    { key: "WGS84", label: "WGS84", desc: t.descWgs },
+    { key: "GCJ02", label: "GCJ02", desc: t.descGcj },
+    { key: "BD09", label: "BD09", desc: t.descBd },
+  ];
+
   const { parsed, error } = useMemo<{
     parsed: LngLat | null;
     error: string;
@@ -114,11 +189,11 @@ export function CoordinateConverter() {
       const lo = parseFloat(lng);
       const la = parseFloat(lat);
       if (Number.isNaN(lo) || Number.isNaN(la))
-        return { parsed: null, error: "请输入有效的数字" };
+        return { parsed: null, error: t.errNumber };
       if (lo < -180 || lo > 180)
-        return { parsed: null, error: "经度范围需在 -180 ~ 180 之间" };
+        return { parsed: null, error: t.errLngRange };
       if (la < -90 || la > 90)
-        return { parsed: null, error: "纬度范围需在 -90 ~ 90 之间" };
+        return { parsed: null, error: t.errLatRange };
       return { parsed: { lng: lo, lat: la }, error: "" };
     }
     const d1 = parseFloat(lngD);
@@ -128,7 +203,7 @@ export function CoordinateConverter() {
     const m2 = parseFloat(latM);
     const s2 = parseFloat(latS);
     if ([d1, m1, s1, d2, m2, s2].some(Number.isNaN))
-      return { parsed: null, error: "请输入有效的度分秒" };
+      return { parsed: null, error: t.errDms };
     const lo = fromDMS(d1, m1, s1, lngHemi === "W");
     const la = fromDMS(d2, m2, s2, latHemi === "S");
     return { parsed: { lng: lo, lat: la }, error: "" };
@@ -136,6 +211,7 @@ export function CoordinateConverter() {
     mode, lng, lat,
     lngD, lngM, lngS, lngHemi,
     latD, latM, latS, latHemi,
+    t,
   ]);
 
   const result = useMemo(() => {
@@ -158,7 +234,7 @@ export function CoordinateConverter() {
     <div className="space-y-6">
       {/* 源坐标系选择 */}
       <div>
-        <p className="mb-2 text-sm font-medium text-slate-700">输入坐标系</p>
+        <p className="mb-2 text-sm font-medium text-slate-700">{t.inputSystem}</p>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           {systems.map((s) => (
             <button
@@ -179,7 +255,7 @@ export function CoordinateConverter() {
 
       {/* 输入格式切换 */}
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-700">输入坐标</p>
+        <p className="text-sm font-medium text-slate-700">{t.inputCoord}</p>
         <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
           {(["decimal", "dms"] as const).map((m) => (
             <button
@@ -192,7 +268,7 @@ export function CoordinateConverter() {
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              {m === "decimal" ? "十进制" : "度分秒"}
+              {m === "decimal" ? t.decimal : t.dms}
             </button>
           ))}
         </div>
@@ -202,24 +278,24 @@ export function CoordinateConverter() {
       {mode === "decimal" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-slate-500">经度 (lng)</span>
+            <span className="mb-1 block text-xs text-slate-500">{t.lng}</span>
             <input
               type="number"
               step="any"
               value={lng}
               onChange={(e) => setLng(e.target.value)}
-              placeholder="如 116.404"
+              placeholder={t.lngPlaceholder}
               className="input-field"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-slate-500">纬度 (lat)</span>
+            <span className="mb-1 block text-xs text-slate-500">{t.lat}</span>
             <input
               type="number"
               step="any"
               value={lat}
               onChange={(e) => setLat(e.target.value)}
-              placeholder="如 39.915"
+              placeholder={t.latPlaceholder}
               className="input-field"
             />
           </label>
@@ -227,17 +303,17 @@ export function CoordinateConverter() {
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-end gap-2">
-            <span className="pb-2 text-xs text-slate-500">经度</span>
+            <span className="pb-2 text-xs text-slate-500">{t.lngShort}</span>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">度</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.deg}</span>
               <input type="number" step="any" value={lngD} onChange={(e) => setLngD(e.target.value)} className="input-field" />
             </label>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">分</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.min}</span>
               <input type="number" step="any" value={lngM} onChange={(e) => setLngM(e.target.value)} className="input-field" />
             </label>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">秒</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.sec}</span>
               <input type="number" step="any" value={lngS} onChange={(e) => setLngS(e.target.value)} className="input-field" />
             </label>
             <select
@@ -245,22 +321,22 @@ export function CoordinateConverter() {
               onChange={(e) => setLngHemi(e.target.value as "E" | "W")}
               className="input-field w-20"
             >
-              <option value="E">东经 E</option>
-              <option value="W">西经 W</option>
+              <option value="E">{t.east}</option>
+              <option value="W">{t.west}</option>
             </select>
           </div>
           <div className="grid grid-cols-[auto_1fr_1fr_1fr_auto] items-end gap-2">
-            <span className="pb-2 text-xs text-slate-500">纬度</span>
+            <span className="pb-2 text-xs text-slate-500">{t.latShort}</span>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">度</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.deg}</span>
               <input type="number" step="any" value={latD} onChange={(e) => setLatD(e.target.value)} className="input-field" />
             </label>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">分</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.min}</span>
               <input type="number" step="any" value={latM} onChange={(e) => setLatM(e.target.value)} className="input-field" />
             </label>
             <label>
-              <span className="mb-1 block text-xs text-slate-400">秒</span>
+              <span className="mb-1 block text-xs text-slate-400">{t.sec}</span>
               <input type="number" step="any" value={latS} onChange={(e) => setLatS(e.target.value)} className="input-field" />
             </label>
             <select
@@ -268,8 +344,8 @@ export function CoordinateConverter() {
               onChange={(e) => setLatHemi(e.target.value as "N" | "S")}
               className="input-field w-20"
             >
-              <option value="N">北纬 N</option>
-              <option value="S">南纬 S</option>
+              <option value="N">{t.north}</option>
+              <option value="S">{t.south}</option>
             </select>
           </div>
         </div>
@@ -279,10 +355,10 @@ export function CoordinateConverter() {
         {error ? (
           <p className="text-sm text-red-600">{error}</p>
         ) : (
-          <p className="text-sm text-slate-400">实时转换，结果见下方</p>
+          <p className="text-sm text-slate-400">{t.liveHint}</p>
         )}
         <button type="button" onClick={clearAll} className="text-sm text-slate-500 transition hover:text-slate-700">
-          清空
+          {t.clear}
         </button>
       </div>
 
@@ -299,7 +375,7 @@ export function CoordinateConverter() {
           ) : (
             <div key={s.key} className="rounded-xl border border-dashed border-slate-200 p-4">
               <p className="font-semibold text-slate-400">{s.label}</p>
-              <p className="mt-3 text-xs text-slate-300">等待输入</p>
+              <p className="mt-3 text-xs text-slate-300">{t.waiting}</p>
             </div>
           )
         )}

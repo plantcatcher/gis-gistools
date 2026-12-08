@@ -52,7 +52,15 @@ export const areaUnitLabels: Record<AreaUnit, string> = {
   acre: "英亩",
 };
 
-export function formatArea(sqMeters: number, unit: AreaUnit): string {
+export const areaUnitLabelsEn: Record<AreaUnit, string> = {
+  m2: "m²",
+  km2: "km²",
+  mu: "mu",
+  ha: "ha",
+  acre: "acres",
+};
+
+export function formatArea(sqMeters: number, unit: AreaUnit, lang: "zh" | "en" = "zh"): string {
   const v = sqMeters * areaUnitFactors[unit];
   const digits =
     unit === "m2"
@@ -66,5 +74,5 @@ export function formatArea(sqMeters: number, unit: AreaUnit): string {
       : v >= 1
       ? 4
       : 6;
-  return `${v.toFixed(digits)} ${areaUnitLabels[unit]}`;
+  return `${v.toFixed(digits)} ${lang === "en" ? areaUnitLabelsEn[unit] : areaUnitLabels[unit]}`;
 }

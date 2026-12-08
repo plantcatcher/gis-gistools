@@ -13,8 +13,8 @@ export const siteConfig = {
   googleAnalyticsId: "G-NDHZ9BC1EZ",
   // 外链
   links: {
-    planetgis: { name: "星球小捕手", url: "https://planetgis.cn/" },
-    geojsonToShp: { name: "GeoJSON转SHP工具", url: "https://covertool.planetgis.cn/" },
+    planetgis: { name: "星球小捕手", nameEn: "PlanetGIS", url: "https://planetgis.cn/" },
+    geojsonToShp: { name: "GeoJSON转SHP工具", nameEn: "GeoJSON to SHP", url: "https://covertool.planetgis.cn/" },
   },
   // Adsterra 广告位配置。
   // 实际广告代码放在 public/ads/*.html（Adsterra 官方原样代码），组件用同源 iframe 引入；

@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { gpx } from "@tmcw/togeojson";
 import type { FeatureCollection, GeoJSON } from "geojson";
 import { MapLibreMap } from "@/components/MapLibreMap";
+import { useLang, useT } from "@/components/LangProvider";
 import {
   stringifyGeoJSON,
   downloadText,
@@ -15,7 +16,8 @@ import {
 } from "@/lib/geo/geojson-utils";
 
 // 默认 GPX 示例：一段轨迹 trk 带 trkseg/trkpt
-const DEFAULT_GPX = `<?xml version="1.0" encoding="UTF-8"?>
+const SAMPLE_GPX = {
+  zh: `<?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="GIS工具箱">
   <trk>
     <name>示例轨迹</name>
@@ -26,13 +28,71 @@ const DEFAULT_GPX = `<?xml version="1.0" encoding="UTF-8"?>
       <trkpt lat="39.91200" lon="116.40600"><ele>53</ele></trkpt>
     </trkseg>
   </trk>
-</gpx>`;
+</gpx>`,
+  en: `<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="GIS Toolbox">
+  <trk>
+    <name>Sample track</name>
+    <trkseg>
+      <trkpt lat="39.90923" lon="116.397428"><ele>50</ele></trkpt>
+      <trkpt lat="39.91000" lon="116.40000"><ele>52</ele></trkpt>
+      <trkpt lat="39.91100" lon="116.40300"><ele>55</ele></trkpt>
+      <trkpt lat="39.91200" lon="116.40600"><ele>53</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>`,
+};
+
+const copy = {
+  zh: {
+    pasteGpx: "粘贴 GPX",
+    uploadFile: "上传文件",
+    pastePlaceholder: "在此粘贴 GPX XML 内容...",
+    convert: "转换为 GeoJSON",
+    uploadClick: "点击上传 .gpx 文件",
+    uploadHint: "支持 GPX 格式，浏览器端解析，数据不上传",
+    loadedFile: "已加载文件：",
+    errEmpty: "请输入或上传 GPX 内容",
+    errXml: "XML 解析失败，请检查 GPX 格式是否正确",
+    errNoFeatures: "未在 GPX 中找到任何轨迹（trk / rte / wpt）",
+    errConvert: "GPX 转换失败，请检查输入",
+    errRead: "文件读取失败，请重试",
+    errCopy: "复制失败，请手动选择文本复制",
+    featureCount: (n: number) => `要素 ${n} 个`,
+    resultTitle: "转换结果",
+    copied: "已复制",
+    copy: "复制",
+    download: "下载 GeoJSON",
+  },
+  en: {
+    pasteGpx: "Paste GPX",
+    uploadFile: "Upload file",
+    pastePlaceholder: "Paste GPX XML content here...",
+    convert: "Convert to GeoJSON",
+    uploadClick: "Click to upload a .gpx file",
+    uploadHint: "Supports GPX. Parsed in your browser; data is never uploaded.",
+    loadedFile: "Loaded file: ",
+    errEmpty: "Enter or upload GPX content",
+    errXml: "XML parsing failed. Check that the GPX is well-formed.",
+    errNoFeatures: "No tracks (trk / rte / wpt) found in the GPX",
+    errConvert: "GPX conversion failed. Check the input.",
+    errRead: "Failed to read the file. Please try again.",
+    errCopy: "Copy failed. Select the text and copy it manually.",
+    featureCount: (n: number) => `${n} features`,
+    resultTitle: "Result",
+    copied: "Copied",
+    copy: "Copy",
+    download: "Download GeoJSON",
+  },
+};
 
 type TabKey = "paste" | "upload";
 
 export function GpxToGeoJson() {
+  const lang = useLang();
+  const t = useT(copy);
   const [tab, setTab] = useState<TabKey>("paste");
-  const [text, setText] = useState(DEFAULT_GPX);
+  const [text, setText] = useState(SAMPLE_GPX[lang]);
   const [result, setResult] = useState<FeatureCollection | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -52,7 +112,7 @@ export function GpxToGeoJson() {
   const convert = (input: string) => {
     setError("");
     if (!input.trim()) {
-      setError("请输入或上传 GPX 内容");
+      setError(t.errEmpty);
       setResult(null);
       return;
     }
@@ -61,16 +121,16 @@ export function GpxToGeoJson() {
       const dom = new DOMParser().parseFromString(input, "text/xml");
       // 检测 XML 解析错误
       if (dom.querySelector("parsererror")) {
-        throw new Error("XML 解析失败，请检查 GPX 格式是否正确");
+        throw new Error(t.errXml);
       }
       const converted = gpx(dom);
       const fc = toFeatureCollection(converted as unknown as GeoJSON);
       if (fc.features.length === 0) {
-        throw new Error("未在 GPX 中找到任何轨迹（trk / rte / wpt）");
+        throw new Error(t.errNoFeatures);
       }
       setResult(fc);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "GPX 转换失败，请检查输入");
+      setError(e instanceof Error ? e.message : t.errConvert);
       setResult(null);
     }
   };
@@ -85,7 +145,7 @@ export function GpxToGeoJson() {
       setText(content);
       convert(content);
     } catch {
-      setError("文件读取失败，请重试");
+      setError(t.errRead);
       setResult(null);
     }
   };
@@ -102,7 +162,7 @@ export function GpxToGeoJson() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      setError("复制失败，请手动选择文本复制");
+      setError(t.errCopy);
     }
   };
 
@@ -110,18 +170,18 @@ export function GpxToGeoJson() {
     <div className="space-y-5">
       {/* Tab 切换：粘贴 / 上传 */}
       <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-        {(["paste", "upload"] as TabKey[]).map((t) => (
+        {(["paste", "upload"] as TabKey[]).map((key) => (
           <button
-            key={t}
+            key={key}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(key)}
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition ${
-              tab === t
+              tab === key
                 ? "bg-white text-brand-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
-            {t === "paste" ? "粘贴 GPX" : "上传文件"}
+            {key === "paste" ? t.pasteGpx : t.uploadFile}
           </button>
         ))}
       </div>
@@ -132,21 +192,21 @@ export function GpxToGeoJson() {
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="在此粘贴 GPX XML 内容..."
+            placeholder={t.pastePlaceholder}
             className="input-field font-mono text-xs h-48"
           />
           <button type="button" onClick={handleConvert} className="btn-primary">
-            转换为 GeoJSON
+            {t.convert}
           </button>
         </div>
       ) : (
         <div className="space-y-3">
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-brand-400 hover:bg-brand-50">
             <span className="text-sm font-medium text-slate-700">
-              点击上传 .gpx 文件
+              {t.uploadClick}
             </span>
             <span className="mt-1 text-xs text-slate-400">
-              支持 GPX 格式，浏览器端解析，数据不上传
+              {t.uploadHint}
             </span>
             <input
               type="file"
@@ -160,7 +220,7 @@ export function GpxToGeoJson() {
           </label>
           {fileName && (
             <p className="text-xs text-slate-500">
-              已加载文件：<span className="font-medium text-slate-700">{fileName}</span>
+              {t.loadedFile}<span className="font-medium text-slate-700">{fileName}</span>
             </p>
           )}
         </div>
@@ -175,7 +235,7 @@ export function GpxToGeoJson() {
           {/* 统计信息 */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              要素 {result.features.length} 个
+              {t.featureCount(result.features.length)}
             </span>
             {stats &&
               Object.entries(stats).map(([type, count]) => (
@@ -194,21 +254,21 @@ export function GpxToGeoJson() {
           {/* GeoJSON 文本 */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-700">转换结果</p>
+              <p className="text-sm font-medium text-slate-700">{t.resultTitle}</p>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleCopy}
                   className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
                 >
-                  {copied ? "已复制" : "复制"}
+                  {copied ? t.copied : t.copy}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownload}
                   className="inline-flex items-center rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-700"
                 >
-                  下载 GeoJSON
+                  {t.download}
                 </button>
               </div>
             </div>

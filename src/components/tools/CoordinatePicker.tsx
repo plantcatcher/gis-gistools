@@ -5,11 +5,37 @@ import { MapPicker } from "@/components/MapPicker";
 import { convertAll, type CoordSystem } from "@/lib/coord/transform";
 import { toDMS, formatDMS } from "@/lib/coord/dms";
 import { BASEMAPS, type BasemapId } from "@/lib/basemap";
+import { useLang, useT } from "@/components/LangProvider";
 
-const SYS_LABEL: Record<CoordSystem, string> = {
-  WGS84: "WGS84 (GPS)",
-  GCJ02: "GCJ02 (火星)",
-  BD09: "BD09 (百度)",
+const SYS_LABEL: Record<CoordSystem, Record<"zh" | "en", string>> = {
+  WGS84: { zh: "WGS84 (GPS)", en: "WGS84 (GPS)" },
+  GCJ02: { zh: "GCJ02 (火星)", en: "GCJ02 (Mars)" },
+  BD09: { zh: "BD09 (百度)", en: "BD09 (Baidu)" },
+};
+
+const copy = {
+  zh: {
+    intro:
+      "在地图上单击任意位置拾取坐标；或直接在下方手动输入经纬度。地图左上角可切换底图：国内网络推荐「高德地图（国内）」加载更稳。切换底图后，拾取到的坐标会按该底图的坐标系换算，并自动标注「底图坐标系」。",
+    lng: "经度 (lng)",
+    lat: "纬度 (lat)",
+    locate: "定位",
+    clear: "清空",
+    copyLabel: "复制",
+    basemapCoord: "底图坐标系",
+    empty: "尚未拾取或输入坐标。",
+  },
+  en: {
+    intro:
+      "Click anywhere on the map to pick coordinates, or enter longitude and latitude manually below. Use the top-left control to switch basemaps; on networks in China, AMap (China) loads more reliably. After switching, picked coordinates are converted according to that basemap's coordinate system and labeled \"Basemap CRS\".",
+    lng: "Longitude (lng)",
+    lat: "Latitude (lat)",
+    locate: "Locate",
+    clear: "Clear",
+    copyLabel: "Copy",
+    basemapCoord: "Basemap CRS",
+    empty: "No coordinates picked or entered yet.",
+  },
 };
 
 function CoordRow({
@@ -23,10 +49,11 @@ function CoordRow({
   lat: number;
   badge?: string;
 }) {
+  const t = useT(copy);
   const dmsLng = formatDMS(toDMS(lng, false));
   const dmsLat = formatDMS(toDMS(lat, true));
   const line = `${lng.toFixed(6)}, ${lat.toFixed(6)}`;
-  const copy = (s: string) => navigator.clipboard?.writeText(s);
+  const copyLine = (s: string) => navigator.clipboard?.writeText(s);
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between">
@@ -40,10 +67,10 @@ function CoordRow({
         </span>
         <button
           type="button"
-          onClick={() => copy(line)}
+          onClick={() => copyLine(line)}
           className="text-xs font-medium text-brand-700 transition hover:text-brand-600"
         >
-          复制
+          {t.copyLabel}
         </button>
       </div>
       <p className="mt-1 font-mono text-sm text-slate-900">{line}</p>
@@ -53,6 +80,8 @@ function CoordRow({
 }
 
 export function CoordinatePicker() {
+  const t = useT(copy);
+  const lang = useLang();
   const [picked, setPicked] = useState<{ lng: number; lat: number } | null>(null);
   const [manualLng, setManualLng] = useState("");
   const [manualLat, setManualLat] = useState("");
@@ -82,7 +111,7 @@ export function CoordinatePicker() {
   return (
     <div className="space-y-5">
       <p className="text-sm text-slate-600">
-        在地图上单击任意位置拾取坐标；或直接在下方手动输入经纬度。地图左上角可切换底图：国内网络推荐「高德地图（国内）」加载更稳。切换底图后，拾取到的坐标会按该底图的坐标系换算，并自动标注「底图坐标系」。
+        {t.intro}
       </p>
 
       <MapPicker
@@ -94,7 +123,7 @@ export function CoordinatePicker() {
 
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">经度 (lng)</label>
+          <label className="mb-1 block text-xs font-medium text-slate-600">{t.lng}</label>
           <input
             className="input-field w-40 font-mono"
             placeholder="116.404"
@@ -103,7 +132,7 @@ export function CoordinatePicker() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">纬度 (lat)</label>
+          <label className="mb-1 block text-xs font-medium text-slate-600">{t.lat}</label>
           <input
             className="input-field w-40 font-mono"
             placeholder="39.915"
@@ -112,7 +141,7 @@ export function CoordinatePicker() {
           />
         </div>
         <button type="button" className="btn-primary" onClick={applyManual}>
-          定位
+          {t.locate}
         </button>
         <button
           type="button"
@@ -123,7 +152,7 @@ export function CoordinatePicker() {
             setManualLat("");
           }}
         >
-          清空
+          {t.clear}
         </button>
       </div>
 
@@ -139,15 +168,15 @@ export function CoordinatePicker() {
           ).map((sys, i) => (
             <CoordRow
               key={sys}
-              label={SYS_LABEL[sys]}
+              label={SYS_LABEL[sys][lang]}
               lng={result[sys].lng}
               lat={result[sys].lat}
-              badge={i === 0 ? "底图坐标系" : undefined}
+              badge={i === 0 ? t.basemapCoord : undefined}
             />
           ))}
         </div>
       ) : (
-        <p className="text-sm text-slate-500">尚未拾取或输入坐标。</p>
+        <p className="text-sm text-slate-500">{t.empty}</p>
       )}
     </div>
   );

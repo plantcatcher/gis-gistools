@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { MapLibreMap } from "@/components/MapLibreMap";
+import { useLang, useT } from "@/components/LangProvider";
 import {
   wktToFeatureCollection,
   featureCollectionToWkt,
@@ -16,7 +17,8 @@ import {
 const SAMPLE_WKT = `POLYGON ((116.404 39.915, 116.504 39.915, 116.504 39.815, 116.404 39.815, 116.404 39.915))`;
 
 // GeoJSON 示例：一个简单的 FeatureCollection（LineString）
-const SAMPLE_GEOJSON = `{
+const SAMPLE_GEOJSON = {
+  zh: `{
   "type": "FeatureCollection",
   "features": [
     {
@@ -31,7 +33,67 @@ const SAMPLE_GEOJSON = `{
       }
     }
   ]
-}`;
+}`,
+  en: `{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Sample line" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [116.404, 39.915],
+          [116.504, 39.815]
+        ]
+      }
+    }
+  ]
+}`,
+};
+
+const copy = {
+  zh: {
+    modeWktToGeo: "WKT → GeoJSON",
+    modeGeoToWkt: "GeoJSON → WKT",
+    loadSample: "载入示例",
+    clear: "清空",
+    wktPlaceholder: "输入 WKT 文本，例如：POINT (116.404 39.915)",
+    geoPlaceholder: "输入 GeoJSON 文本…",
+    convert: "转换",
+    errEmptyWkt: "请输入 WKT 文本",
+    errParseWkt: "WKT 解析失败",
+    errEmptyGeo: "请输入 GeoJSON 文本",
+    errParseGeo: "无法解析 GeoJSON，请检查 JSON 格式是否正确",
+    errSerializeWkt: "WKT 序列化失败",
+    featureCount: (n: number) => `要素 ${n}`,
+    download: "下载 GeoJSON",
+    geojsonOutput: "GeoJSON 输出",
+    wktOutput: "WKT 输出",
+    copied: "已复制",
+    copyWkt: "复制 WKT",
+  },
+  en: {
+    modeWktToGeo: "WKT → GeoJSON",
+    modeGeoToWkt: "GeoJSON → WKT",
+    loadSample: "Load sample",
+    clear: "Clear",
+    wktPlaceholder: "Enter WKT text, e.g. POINT (116.404 39.915)",
+    geoPlaceholder: "Enter GeoJSON text…",
+    convert: "Convert",
+    errEmptyWkt: "Enter WKT text",
+    errParseWkt: "WKT parsing failed",
+    errEmptyGeo: "Enter GeoJSON text",
+    errParseGeo: "Could not parse GeoJSON. Check that the JSON is valid.",
+    errSerializeWkt: "WKT serialization failed",
+    featureCount: (n: number) => `${n} features`,
+    download: "Download GeoJSON",
+    geojsonOutput: "GeoJSON output",
+    wktOutput: "WKT output",
+    copied: "Copied",
+    copyWkt: "Copy WKT",
+  },
+};
 
 type Mode = "wkt2geo" | "geo2wkt";
 
@@ -42,6 +104,7 @@ type GeoResult = { wkt: string; fc: FeatureCollection | null; error: string };
 
 /** 复制按钮 */
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const t = useT(copy);
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -57,25 +120,27 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
       className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
     >
-      {copied ? "已复制" : label}
+      {copied ? t.copied : label}
     </button>
   );
 }
 
 export function WktConverter() {
+  const lang = useLang();
+  const t = useT(copy);
   const [mode, setMode] = useState<Mode>("wkt2geo");
 
   const [wktInput, setWktInput] = useState(SAMPLE_WKT);
   const [wktResult, setWktResult] = useState<WktResult | null>(null);
 
-  const [geoInput, setGeoInput] = useState(SAMPLE_GEOJSON);
+  const [geoInput, setGeoInput] = useState(SAMPLE_GEOJSON[lang]);
   const [geoResult, setGeoResult] = useState<GeoResult | null>(null);
 
   // WKT → GeoJSON 转换
   const handleWktConvert = () => {
     const trimmed = wktInput.trim();
     if (!trimmed) {
-      setWktResult({ fc: null, text: "", error: "请输入 WKT 文本" });
+      setWktResult({ fc: null, text: "", error: t.errEmptyWkt });
       return;
     }
     try {
@@ -85,7 +150,7 @@ export function WktConverter() {
       setWktResult({
         fc: null,
         text: "",
-        error: e instanceof Error ? e.message : "WKT 解析失败",
+        error: e instanceof Error ? e.message : t.errParseWkt,
       });
     }
   };
@@ -94,7 +159,7 @@ export function WktConverter() {
   const handleGeoConvert = () => {
     const trimmed = geoInput.trim();
     if (!trimmed) {
-      setGeoResult({ wkt: "", fc: null, error: "请输入 GeoJSON 文本" });
+      setGeoResult({ wkt: "", fc: null, error: t.errEmptyGeo });
       return;
     }
     const fc = parseGeoJSON(trimmed);
@@ -102,7 +167,7 @@ export function WktConverter() {
       setGeoResult({
         wkt: "",
         fc: null,
-        error: "无法解析 GeoJSON，请检查 JSON 格式是否正确",
+        error: t.errParseGeo,
       });
       return;
     }
@@ -113,7 +178,7 @@ export function WktConverter() {
       setGeoResult({
         wkt: "",
         fc,
-        error: e instanceof Error ? e.message : "WKT 序列化失败",
+        error: e instanceof Error ? e.message : t.errSerializeWkt,
       });
     }
   };
@@ -152,7 +217,7 @@ export function WktConverter() {
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
-            {m === "wkt2geo" ? "WKT → GeoJSON" : "GeoJSON → WKT"}
+            {m === "wkt2geo" ? t.modeWktToGeo : t.modeGeoToWkt}
           </button>
         ))}
       </div>
@@ -167,7 +232,7 @@ export function WktConverter() {
                 onClick={() => setWktInput(SAMPLE_WKT)}
                 className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
               >
-                载入示例
+                {t.loadSample}
               </button>
               <button
                 type="button"
@@ -177,13 +242,13 @@ export function WktConverter() {
                 }}
                 className="text-xs font-medium text-slate-500 transition hover:text-slate-700"
               >
-                清空
+                {t.clear}
               </button>
             </div>
             <textarea
               value={wktInput}
               onChange={(e) => setWktInput(e.target.value)}
-              placeholder="输入 WKT 文本，例如：POINT (116.404 39.915)"
+              placeholder={t.wktPlaceholder}
               spellCheck={false}
               className="input-field font-mono text-xs h-48"
             />
@@ -191,7 +256,7 @@ export function WktConverter() {
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={handleWktConvert} className="btn-primary">
-              转换
+              {t.convert}
             </button>
             {wktResult?.error && (
               <p className="text-sm text-red-600">{wktResult.error}</p>
@@ -204,7 +269,7 @@ export function WktConverter() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                    要素 {wktFeatureCount}
+                    {t.featureCount(wktFeatureCount)}
                   </span>
                   {Object.entries(wktStats).map(([type, count]) => (
                     <span
@@ -216,14 +281,14 @@ export function WktConverter() {
                   ))}
                 </div>
                 <button type="button" onClick={handleDownload} className="btn-primary">
-                  下载 GeoJSON
+                  {t.download}
                 </button>
               </div>
 
               <MapLibreMap geojson={wktResult.fc} />
 
               <div>
-                <p className="mb-2 text-sm font-medium text-slate-700">GeoJSON 输出</p>
+                <p className="mb-2 text-sm font-medium text-slate-700">{t.geojsonOutput}</p>
                 <pre className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg bg-slate-50 p-4 text-xs">
                   {wktResult.text}
                 </pre>
@@ -240,10 +305,10 @@ export function WktConverter() {
             <div className="flex items-center justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setGeoInput(SAMPLE_GEOJSON)}
+                onClick={() => setGeoInput(SAMPLE_GEOJSON[lang])}
                 className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
               >
-                载入示例
+                {t.loadSample}
               </button>
               <button
                 type="button"
@@ -253,13 +318,13 @@ export function WktConverter() {
                 }}
                 className="text-xs font-medium text-slate-500 transition hover:text-slate-700"
               >
-                清空
+                {t.clear}
               </button>
             </div>
             <textarea
               value={geoInput}
               onChange={(e) => setGeoInput(e.target.value)}
-              placeholder="输入 GeoJSON 文本…"
+              placeholder={t.geoPlaceholder}
               spellCheck={false}
               className="input-field font-mono text-xs h-48"
             />
@@ -267,7 +332,7 @@ export function WktConverter() {
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={handleGeoConvert} className="btn-primary">
-              转换
+              {t.convert}
             </button>
             {geoResult?.error && (
               <p className="text-sm text-red-600">{geoResult.error}</p>
@@ -280,7 +345,7 @@ export function WktConverter() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                    要素 {geoFeatureCount}
+                    {t.featureCount(geoFeatureCount)}
                   </span>
                   {Object.entries(geoStats).map(([type, count]) => (
                     <span
@@ -291,11 +356,11 @@ export function WktConverter() {
                     </span>
                   ))}
                 </div>
-                <CopyButton text={geoResult.wkt} label="复制 WKT" />
+                <CopyButton text={geoResult.wkt} label={t.copyWkt} />
               </div>
 
               <div>
-                <p className="mb-2 text-sm font-medium text-slate-700">WKT 输出</p>
+                <p className="mb-2 text-sm font-medium text-slate-700">{t.wktOutput}</p>
                 <pre className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg bg-slate-50 p-4 text-xs">
                   {geoResult.wkt}
                 </pre>

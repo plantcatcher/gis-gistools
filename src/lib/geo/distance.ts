@@ -110,9 +110,16 @@ export const unitLabels: Record<DistanceUnit, string> = {
   nmi: "海里",
 };
 
+export const unitLabelsEn: Record<DistanceUnit, string> = {
+  m: "m",
+  km: "km",
+  mi: "mi",
+  nmi: "nmi",
+};
+
 /** 按指定单位格式化距离，自动选择合理小数位 */
-export function formatDistance(meters: number, unit: DistanceUnit): string {
+export function formatDistance(meters: number, unit: DistanceUnit, lang: "zh" | "en" = "zh"): string {
   const v = meters * unitFactors[unit];
   const digits = v >= 100 ? 2 : v >= 1 ? 3 : 4;
-  return `${v.toFixed(digits)} ${unitLabels[unit]}`;
+  return `${v.toFixed(digits)} ${lang === "en" ? unitLabelsEn[unit] : unitLabels[unit]}`;
 }

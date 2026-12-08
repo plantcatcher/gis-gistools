@@ -10,6 +10,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/site";
+import { useT } from "@/components/LangProvider";
+
+const copy = { zh: { ad: "广告", slot: "广告位" }, en: { ad: "Advertisement", slot: "Ad slot" } };
 
 type Size = "728x90" | "320x50" | "160x600";
 
@@ -28,6 +31,7 @@ function dims(size: Size) {
 
 /** 单一尺寸的 Banner */
 export function AdBannerFixed({ size, className = "" }: { size: Size; className?: string }) {
+  const t = useT(copy);
   const key = keyOf[size];
   const { w, h } = dims(size);
   const ref = useRef<HTMLDivElement>(null);
@@ -56,7 +60,7 @@ export function AdBannerFixed({ size, className = "" }: { size: Size; className?
         className={`flex items-center justify-center rounded border border-dashed border-amber-400 bg-amber-50 text-xs text-amber-600 ${className}`}
         style={{ width: w, height: h, maxWidth: "100%" }}
       >
-        广告位 {size}
+        {t.slot} {size}
       </div>
     );
   }
@@ -65,7 +69,7 @@ export function AdBannerFixed({ size, className = "" }: { size: Size; className?
     <div ref={ref} className={className} style={{ width: w, height: h, maxWidth: "100%" }}>
       {visible && (
         <iframe
-          title="广告"
+          title={t.ad}
           src={`/ads/banner-${size}.html`}
           width={w}
           height={h}
@@ -79,6 +83,7 @@ export function AdBannerFixed({ size, className = "" }: { size: Size; className?
 
 /** 响应式横幅：桌面 728×90，手机 320×50（按屏宽只加载其中一个） */
 export function AdBanner({ className = "" }: { className?: string }) {
+  const t = useT(copy);
   const [wide, setWide] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -95,7 +100,7 @@ export function AdBanner({ className = "" }: { className?: string }) {
 
   return (
     <div className={`flex flex-col items-center ${className}`}>
-      <span className="mb-1 text-[10px] tracking-wider text-slate-400">广告</span>
+      <span className="mb-1 text-[10px] tracking-wider text-slate-400">{t.ad}</span>
       {/* 挂载前先按断点预留高度，避免跳动 */}
       {wide === null ? <div className="h-[50px] md:h-[90px]" /> : <AdBannerFixed key={size} size={size} />}
     </div>

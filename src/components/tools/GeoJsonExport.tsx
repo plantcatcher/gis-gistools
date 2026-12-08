@@ -11,10 +11,41 @@ import {
   geojsonToGpx,
   geojsonToCsv,
 } from "@/lib/geo";
+import { useLang, useT } from "@/components/LangProvider";
 
 type Fmt = "kml" | "gpx" | "csv";
 
-const SAMPLE = `{
+const copy = {
+  zh: {
+    parseInvalid: "无法解析 GeoJSON，或其中没有要素",
+    convertFailed: (msg: string) => `转换失败：${msg}`,
+    readFailed: "文件读取失败",
+    outputFormat: "输出格式：",
+    inputGeoJson: "输入 GeoJSON",
+    upload: "上传文件",
+    clear: "清空",
+    placeholder: "在此粘贴 GeoJSON…",
+    parsedCount: (n: number) => `已解析 ${n} 个要素`,
+    output: (label: string) => `输出 ${label}`,
+    downloadExt: (ext: string) => `下载 .${ext}`,
+  },
+  en: {
+    parseInvalid: "Unable to parse GeoJSON, or it contains no features",
+    convertFailed: (msg: string) => `Conversion failed: ${msg}`,
+    readFailed: "Failed to read the file",
+    outputFormat: "Output format:",
+    inputGeoJson: "Input GeoJSON",
+    upload: "Upload file",
+    clear: "Clear",
+    placeholder: "Paste GeoJSON here…",
+    parsedCount: (n: number) => `${n} features parsed`,
+    output: (label: string) => `Output ${label}`,
+    downloadExt: (ext: string) => `Download .${ext}`,
+  },
+};
+
+const SAMPLE = {
+  zh: `{
   "type": "FeatureCollection",
   "features": [
     {
@@ -31,16 +62,37 @@ const SAMPLE = `{
       }
     }
   ]
-}`;
+}`,
+  en: `{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Tiananmen" },
+      "geometry": { "type": "Point", "coordinates": [116.3974, 39.9087] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Chang'an Avenue" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[116.3974, 39.9132], [116.4112, 39.9135]]
+      }
+    }
+  ]
+}`,
+};
 
-const META: Record<Fmt, { label: string; ext: string; mime: string }> = {
-  kml: { label: "KML (Google Earth)", ext: "kml", mime: "application/vnd.google-earth.kml+xml" },
-  gpx: { label: "GPX (轨迹)", ext: "gpx", mime: "application/gpx+xml" },
-  csv: { label: "CSV (表格)", ext: "csv", mime: "text/csv" },
+const META: Record<Fmt, { label: Record<"zh" | "en", string>; ext: string; mime: string }> = {
+  kml: { label: { zh: "KML (Google Earth)", en: "KML (Google Earth)" }, ext: "kml", mime: "application/vnd.google-earth.kml+xml" },
+  gpx: { label: { zh: "GPX (轨迹)", en: "GPX (tracks)" }, ext: "gpx", mime: "application/gpx+xml" },
+  csv: { label: { zh: "CSV (表格)", en: "CSV (table)" }, ext: "csv", mime: "text/csv" },
 };
 
 export function GeoJsonExport() {
-  const [text, setText] = useState(SAMPLE);
+  const lang = useLang();
+  const t = useT(copy);
+  const [text, setText] = useState(SAMPLE[lang]);
   const [fmt, setFmt] = useState<Fmt>("kml");
   const [error, setError] = useState("");
 
@@ -52,12 +104,12 @@ export function GeoJsonExport() {
     }
     const r = parseGeoJSON(t);
     if (!r || r.features.length === 0) {
-      setError("无法解析 GeoJSON，或其中没有要素");
+      setError(copy[lang].parseInvalid);
       return null;
     }
     setError("");
     return r;
-  }, [text]);
+  }, [text, lang]);
 
   const output = useMemo(() => {
     if (!fc) return "";
@@ -66,10 +118,10 @@ export function GeoJsonExport() {
       if (fmt === "gpx") return geojsonToGpx(fc);
       return geojsonToCsv(fc);
     } catch (e) {
-      setError(`转换失败：${(e as Error).message}`);
+      setError(copy[lang].convertFailed((e as Error).message));
       return "";
     }
-  }, [fc, fmt]);
+  }, [fc, fmt, lang]);
 
   const download = () => {
     if (!output) return;
@@ -81,14 +133,14 @@ export function GeoJsonExport() {
     try {
       setText(await readFileAsText(file));
     } catch {
-      setError("文件读取失败");
+      setError(t.readFailed);
     }
   };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-slate-700">输出格式：</span>
+        <span className="text-sm font-medium text-slate-700">{t.outputFormat}</span>
         {(Object.keys(META) as Fmt[]).map((f) => (
           <button
             key={f}
@@ -100,7 +152,7 @@ export function GeoJsonExport() {
                 : "border-slate-200 text-slate-600 hover:border-brand-300"
             }`}
           >
-            {META[f].label}
+            {META[f].label[lang]}
           </button>
         ))}
       </div>
@@ -108,10 +160,10 @@ export function GeoJsonExport() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-700">输入 GeoJSON</span>
+            <span className="text-sm font-medium text-slate-700">{t.inputGeoJson}</span>
             <div className="flex gap-3">
               <label className="cursor-pointer text-xs font-medium text-brand-700 transition hover:text-brand-600">
-                上传文件
+                {t.upload}
                 <input
                   type="file"
                   accept=".geojson,.json,application/json"
@@ -128,7 +180,7 @@ export function GeoJsonExport() {
                 className="text-xs font-medium text-slate-500 transition hover:text-slate-700"
                 onClick={() => setText("")}
               >
-                清空
+                {t.clear}
               </button>
             </div>
           </div>
@@ -137,18 +189,18 @@ export function GeoJsonExport() {
             onChange={(e) => setText(e.target.value)}
             spellCheck={false}
             className="input-field font-mono text-xs h-72"
-            placeholder="在此粘贴 GeoJSON…"
+            placeholder={t.placeholder}
           />
           {fc && (
-            <p className="text-xs text-slate-500">已解析 {fc.features.length} 个要素</p>
+            <p className="text-xs text-slate-500">{t.parsedCount(fc.features.length)}</p>
           )}
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-700">输出 {META[fmt].label}</span>
+            <span className="text-sm font-medium text-slate-700">{t.output(META[fmt].label[lang])}</span>
             <button type="button" className="btn-primary" disabled={!output} onClick={download}>
-              下载 .{META[fmt].ext}
+              {t.downloadExt(META[fmt].ext)}
             </button>
           </div>
           <textarea

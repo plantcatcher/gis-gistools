@@ -6,12 +6,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/site";
+import { useT } from "@/components/LangProvider";
+
+const copy = {
+  zh: { ad: "广告", placeholder: "原生广告位（Native Banner）" },
+  en: { ad: "Advertisement", placeholder: "Native ad slot" },
+};
 
 const isDev = process.env.NODE_ENV !== "production";
 const MIN_H = 250;
 const MAX_H = 600;
 
 export function AdNative({ className = "" }: { className?: string }) {
+  const t = useT(copy);
   const { nativeKey, nativeSrc } = siteConfig.ads;
   const hasAd = !!nativeKey && !!nativeSrc;
   const ref = useRef<HTMLDivElement>(null);
@@ -79,7 +86,7 @@ export function AdNative({ className = "" }: { className?: string }) {
     return (
       <div className={className}>
         <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-amber-400 bg-amber-50 text-xs text-amber-600">
-          原生广告位（Native Banner）
+          {t.placeholder}
         </div>
       </div>
     );
@@ -87,12 +94,12 @@ export function AdNative({ className = "" }: { className?: string }) {
 
   return (
     <div className={className} ref={ref}>
-      <span className="mb-1 block text-[10px] tracking-wider text-slate-400">广告</span>
+      <span className="mb-1 block text-[10px] tracking-wider text-slate-400">{t.ad}</span>
       <div className="overflow-hidden rounded-lg" style={{ minHeight: MIN_H }}>
         {visible && (
           <iframe
             ref={frameRef}
-            title="广告"
+            title={t.ad}
             src="/ads/native.html"
             width="100%"
             height={height}

@@ -1,6 +1,8 @@
 // 自动生成 sitemap.xml：工具、分类、博客均来自注册表，新增页面无需手动维护。
+// 中英文页面都列入；博客与更新日志仅中文。
 import type { MetadataRoute } from "next";
 import { absUrl } from "@/lib/site";
+import { urlFor } from "@/lib/i18n";
 import { categoryLabels, getLiveTools } from "@/lib/tools";
 import { blogPosts } from "@/lib/blog";
 import { changelog } from "@/lib/changelog";
@@ -11,20 +13,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 站点最近一次更新日期（取更新日志最新一条）
   const siteUpdated = changelog.map((c) => c.date).sort().at(-1) ?? new Date().toISOString().slice(0, 10);
   const latestPost = blogPosts.map((p) => p.date).sort().at(-1) ?? siteUpdated;
+  const cats = Object.keys(categoryLabels) as string[];
+  const liveTools = getLiveTools();
+
+  const en = (path: string) => urlFor("en", path);
+  // 每条中/英文 URL 都声明对应语言版本，便于搜索引擎建立双语对应关系
+  const langAlt = (path: string) => ({
+    languages: { "zh-CN": urlFor("zh", path), en: urlFor("en", path) },
+  });
 
   return [
-    { url: absUrl("/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 1 },
-    ...(Object.keys(categoryLabels) as string[]).map((cat) => ({
+    { url: absUrl("/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 1, alternates: langAlt("/") },
+    ...cats.map((cat) => ({
       url: absUrl(`/category/${cat}/`),
       lastModified: siteUpdated,
       changeFrequency: "weekly" as const,
       priority: 0.9,
+      alternates: langAlt(`/category/${cat}/`),
     })),
-    ...getLiveTools().map((t) => ({
+    ...liveTools.map((t) => ({
       url: absUrl(`/tools/${t.slug}/`),
       lastModified: siteUpdated,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+      alternates: langAlt(`/tools/${t.slug}/`),
     })),
     { url: absUrl("/blog/"), lastModified: latestPost, changeFrequency: "weekly", priority: 0.7 },
     ...blogPosts.map((p) => ({
@@ -34,5 +46,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: absUrl("/changelog/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.4 },
+
+    // English
+    { url: en("/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.95, alternates: langAlt("/") },
+    ...cats.map((cat) => ({
+      url: en(`/category/${cat}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+      alternates: langAlt(`/category/${cat}/`),
+    })),
+    ...liveTools.map((t) => ({
+      url: en(`/tools/${t.slug}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+      alternates: langAlt(`/tools/${t.slug}/`),
+    })),
   ];
 }

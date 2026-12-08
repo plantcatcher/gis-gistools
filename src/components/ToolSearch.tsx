@@ -5,8 +5,25 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Tool } from "@/lib/tools";
+import { useLang, useT } from "@/components/LangProvider";
+import { pathPrefix } from "@/lib/i18n";
 
 type Item = Pick<Tool, "slug" | "title" | "description" | "keywords">;
+
+const copy = {
+  zh: {
+    aria: "搜索工具",
+    placeholder: "搜索工具：坐标转换、KML、面积计算、UTM…",
+    submit: "搜索",
+    empty: "没有找到相关工具，换个关键词试试",
+  },
+  en: {
+    aria: "Search tools",
+    placeholder: "Search tools: coordinates, KML, area, UTM…",
+    submit: "Search",
+    empty: "No matching tools — try another keyword.",
+  },
+};
 
 function norm(s: string) {
   return s.toLowerCase().replace(/[\s\-_/·、，,]+/g, "");
@@ -23,6 +40,8 @@ function score(item: Item, q: string): number {
 
 export function ToolSearch({ items }: { items: Item[] }) {
   const router = useRouter();
+  const lang = useLang();
+  const t = useT(copy);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
@@ -41,7 +60,7 @@ export function ToolSearch({ items }: { items: Item[] }) {
 
   const go = (slug: string) => {
     setOpen(false);
-    router.push(`/tools/${slug}/`);
+    router.push(`${pathPrefix(lang)}/tools/${slug}/`);
   };
 
   return (
@@ -58,7 +77,7 @@ export function ToolSearch({ items }: { items: Item[] }) {
         <input
           ref={inputRef}
           type="search"
-          aria-label="搜索工具"
+          aria-label={t.aria}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -79,17 +98,17 @@ export function ToolSearch({ items }: { items: Item[] }) {
             }
           }}
           className="flex-1 bg-transparent px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400"
-          placeholder="搜索工具：坐标转换、KML、面积计算、UTM…"
+          placeholder={t.placeholder}
         />
         <button type="submit" className="bg-brand-600 px-5 text-sm font-medium text-white transition hover:bg-brand-500">
-          搜索
+          {t.submit}
         </button>
       </div>
 
       {open && query.trim() && (
         <ul className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
           {results.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-slate-500">没有找到相关工具，换个关键词试试</li>
+            <li className="px-4 py-3 text-sm text-slate-500">{t.empty}</li>
           ) : (
             results.map((r, i) => (
               <li key={r.slug}>
