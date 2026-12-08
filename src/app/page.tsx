@@ -1,5 +1,8 @@
 import { tools, categoryLabels, type ToolCategory } from "@/lib/tools";
+import Link from "next/link";
 import { ToolCard } from "@/components/ToolCard";
+import { ToolSearch } from "@/components/ToolSearch";
+import { AdBanner } from "@/components/ads/AdBanner";
 
 const categoryOrder: ToolCategory[] = ["coord", "calc", "viewer", "convert"];
 
@@ -46,17 +49,12 @@ export default function Home() {
             坐标转换、几何计算、GeoJSON / Shapefile 在线查看、KML / GPX 互转——还能反向导出、地图拾取坐标、做投影与缓冲区运算。打开即用，
             <span className="font-medium text-brand-700">数据不上传</span>。
           </p>
-
-          {/* 搜索框（示意，后续可接真实搜索） */}
-          <div className="mt-6 flex max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
-            <input
-              className="flex-1 bg-transparent px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400"
-              placeholder="搜索工具：坐标转换、KML、面积计算、UTM…"
-            />
-            <button className="bg-brand-600 px-5 text-sm font-medium text-white transition hover:bg-brand-500">
-              搜索
-            </button>
-          </div>
+          {/* 工具搜索 */}
+          <ToolSearch
+            items={tools
+              .filter((t) => t.status === "live")
+              .map(({ slug, title, description, keywords }) => ({ slug, title, description, keywords }))}
+          />
 
           {/* 高频快捷入口 */}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -89,6 +87,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 广告位：Hero 与工具列表之间 */}
+      <AdBanner />
+
       {categoryOrder.map((cat) => {
         const items = tools.filter((t) => t.category === cat);
         if (items.length === 0) return null;
@@ -97,10 +98,15 @@ export default function Home() {
             <div className="mb-4 flex items-baseline justify-between border-b border-slate-200 pb-3">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
                 <span className="inline-block h-4 w-1 rounded-full bg-brand-600" />
-                {categoryLabels[cat]}
+                <Link href={`/category/${cat}/`} className="transition hover:text-brand-700">
+                  {categoryLabels[cat]}
+                </Link>
               </h2>
               <p className="hidden text-sm text-slate-500 sm:block">
                 {categoryIntros[cat]}
+                <Link href={`/category/${cat}/`} className="ml-2 text-brand-600 hover:text-brand-700">
+                  全部 →
+                </Link>
               </p>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

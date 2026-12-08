@@ -9,9 +9,10 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/" className="transition hover:text-brand-600">首页</Link>
-            <Link href="/#coord" className="transition hover:text-brand-600">坐标转换</Link>
-            <Link href="/#viewer" className="transition hover:text-brand-600">在线查看</Link>
-            <Link href="/#convert" className="transition hover:text-brand-600">格式转换</Link>
+            <Link href="/category/coord/" className="transition hover:text-brand-600">坐标转换</Link>
+            <Link href="/category/calc/" className="transition hover:text-brand-600">几何计算</Link>
+            <Link href="/category/viewer/" className="transition hover:text-brand-600">在线查看</Link>
+            <Link href="/category/convert/" className="transition hover:text-brand-600">格式转换</Link>
             <Link href="/blog/" className="transition hover:text-brand-600">博客</Link>
             <Link href="/changelog/" className="transition hover:text-brand-600">更新日志</Link>
           </nav>

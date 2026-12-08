@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { WktConverter } from "@/components/tools/WktConverter";
 
 const title = "WKT 与 GeoJSON 互转";
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const faqs = [
+const faqs: Faq[] = [
   {
     q: "什么是 WKT？",
     a: "WKT（Well-Known Text）是一种由开放地理空间联盟（OGC）定义的文本标记语言，用于表示矢量几何对象。它以纯文本形式描述几何类型与坐标，例如 POINT (116.404 39.915) 表示一个点。WKT 常用于空间数据库（如 PostGIS、MySQL Spatial）和 GIS 软件之间的数据交换。",
@@ -44,89 +44,28 @@ const faqs = [
   },
 ];
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "首页", item: "/" },
-    { "@type": "ListItem", position: 2, name: "格式转换", item: "/#convert" },
-    { "@type": "ListItem", position: 3, name: title },
-  ],
-};
-
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-
-      {/* 面包屑 */}
-      <nav className="flex items-center gap-1.5 text-sm text-slate-500">
-        <Link href="/" className="transition hover:text-brand-600">首页</Link>
-        <span>/</span>
-        <Link href="/#convert" className="transition hover:text-brand-600">格式转换</Link>
-        <span>/</span>
-        <span className="text-slate-700">{title}</span>
-      </nav>
-
-      {/* 标题 */}
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
-      </header>
-
-      {/* 工具主体 */}
-      <div className="card">
-        <WktConverter />
-      </div>
-
-      {/* 说明 */}
-      <section className="prose-custom space-y-4 text-sm leading-relaxed text-slate-600">
-        <h2 className="text-lg font-semibold text-slate-900">使用说明</h2>
-        <p>
-          通过顶部 Tab 切换转换方向。选择「WKT → GeoJSON」时，在文本框输入 WKT 字符串（如
-          <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">POINT (116.404 39.915)</code>），
-          点击「转换」即可得到格式化的 GeoJSON，并可在地图上预览、下载为 .geojson 文件。
-        </p>
-        <p>
-          选择「GeoJSON → WKT」时，输入合法的 GeoJSON 文本（支持 FeatureCollection、Feature 或纯 Geometry），
-          点击「转换」即可得到 WKT 字符串，可一键复制，同时提供地图预览。若要素多于一个，将合并输出为 GeometryCollection。
-        </p>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">常见问题</h2>
-        <div className="space-y-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="group rounded-lg border border-slate-200 bg-white p-4">
-              <summary className="cursor-pointer list-none font-medium text-slate-800 marker:hidden">
-                <span className="inline-flex items-center justify-between w-full">
-                  {f.q}
-                  <span className="ml-2 text-slate-400 transition group-open:rotate-180">⌄</span>
-                </span>
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </div>
+    <ToolPageLayout
+      slug="wkt-converter"
+      title={title}
+      description={description}
+      faqs={faqs}
+      guide={
+        <>
+          <p>
+            通过顶部 Tab 切换转换方向。选择「WKT → GeoJSON」时，在文本框输入 WKT 字符串（如
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">POINT (116.404 39.915)</code>），
+            点击「转换」即可得到格式化的 GeoJSON，并可在地图上预览、下载为 .geojson 文件。
+          </p>
+          <p>
+            选择「GeoJSON → WKT」时，输入合法的 GeoJSON 文本（支持 FeatureCollection、Feature 或纯 Geometry），
+            点击「转换」即可得到 WKT 字符串，可一键复制，同时提供地图预览。若要素多于一个，将合并输出为 GeometryCollection。
+          </p>
+        </>
+      }
+    >
+      <WktConverter />
+    </ToolPageLayout>
   );
 }

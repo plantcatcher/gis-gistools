@@ -30,10 +30,10 @@ export function Header() {
           </span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-slate-600 sm:flex">
-          <Link href="/#coord" className="transition hover:text-brand-600">坐标转换</Link>
-          <Link href="/#calc" className="transition hover:text-brand-600">几何计算</Link>
-          <Link href="/#viewer" className="transition hover:text-brand-600">在线查看</Link>
-          <Link href="/#convert" className="transition hover:text-brand-600">格式转换</Link>
+          <Link href="/category/coord/" className="transition hover:text-brand-600">坐标转换</Link>
+          <Link href="/category/calc/" className="transition hover:text-brand-600">几何计算</Link>
+          <Link href="/category/viewer/" className="transition hover:text-brand-600">在线查看</Link>
+          <Link href="/category/convert/" className="transition hover:text-brand-600">格式转换</Link>
           <Link href="/blog/" className="transition hover:text-brand-600">博客</Link>
           <Link href="/changelog/" className="transition hover:text-brand-600">日志</Link>
         </nav>

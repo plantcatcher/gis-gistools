@@ -172,6 +172,79 @@ export const tools: Tool[] = [
   },
 ];
 
+// 分类落地页文案（/category/[cat]/）
+export const categoryMeta: Record<ToolCategory, { title: string; description: string; intro: string; keywords: string[] }> = {
+  coord: {
+    title: "在线坐标转换工具",
+    description:
+      "免费在线坐标转换工具合集：WGS84 / GCJ02（火星坐标）/ BD09（百度坐标）互转、批量坐标转换、UTM 转换、高斯-克吕格投影与七参数转换、地图坐标拾取。浏览器端计算，数据不上传。",
+    intro:
+      "国内地图存在 WGS84、GCJ02、BD09 三套坐标系，GPS 数据直接叠加到高德、百度地图上会偏移几十到几百米；工程测绘中还经常需要在经纬度与 UTM、高斯-克吕格（CGCS2000）投影坐标之间换算。这里汇集了处理这些问题的全部工具。",
+    keywords: ["坐标转换工具", "经纬度转换", "坐标系转换", "WGS84转GCJ02", "批量坐标转换", "投影转换"],
+  },
+  calc: {
+    title: "在线几何计算工具",
+    description:
+      "免费在线 GIS 几何计算工具：经纬度两点距离、多边形面积（平方米/亩/公顷）、缓冲区生成、质心/凸包/简化等几何运算。基于 Turf.js 在浏览器端实时计算。",
+    intro:
+      "基于经纬度坐标的量算与空间运算：计算两点之间的球面/椭球距离、地块的面积，围绕点线面生成缓冲区，或对 GeoJSON 做质心、凸包、简化、合并等处理。全部在浏览器端完成，无需安装 GIS 软件。",
+    keywords: ["经纬度距离计算", "面积计算", "缓冲区分析", "几何运算", "Turf.js", "GIS计算"],
+  },
+  viewer: {
+    title: "在线 GIS 数据查看工具",
+    description:
+      "免费在线查看 GeoJSON、Shapefile 文件：粘贴或上传即可在地图上可视化，支持属性表浏览与导出。无需安装 QGIS / ArcGIS，数据不上传。",
+    intro:
+      "手头有一个 GeoJSON 或 Shapefile，只想快速看看里面是什么？上传或粘贴后即可在地图上预览几何、浏览属性表，并可导出为 GeoJSON。不需要安装任何桌面 GIS 软件。",
+    keywords: ["GeoJSON查看器", "Shapefile在线查看", "shp在线打开", "GIS数据预览", "在线地图可视化"],
+  },
+  convert: {
+    title: "在线地理数据格式转换工具",
+    description:
+      "免费在线地理数据格式转换：KML / GPX / TopoJSON / CSV / WKT 与 GeoJSON 互转，GeoJSON 导出 KML、GPX、CSV，GeoJSON 格式化校验与在线绘制编辑。",
+    intro:
+      "不同软件和平台使用不同的地理数据格式：Google Earth 用 KML，运动轨迹用 GPX，数据库常用 WKT，前端可视化偏爱 GeoJSON / TopoJSON。这些工具帮你在常见格式之间一键互转，结果可直接下载。",
+    keywords: ["KML转GeoJSON", "GPX转GeoJSON", "GeoJSON转KML", "WKT转换", "地理格式转换", "GeoJSON编辑"],
+  },
+};
+
+// 相关工具（工具页底部「相关工具」区块，按相关度手工排序；不足时用同分类工具补齐）
+const relatedMap: Record<string, string[]> = {
+  "coordinate-converter": ["batch-coordinate-converter", "coordinate-picker", "projection-converter", "utm-converter"],
+  "distance-calculator": ["area-calculator", "coordinate-picker", "buffer", "coordinate-converter"],
+  "area-calculator": ["distance-calculator", "geojson-editor", "geometry-tools", "coordinate-picker"],
+  "utm-converter": ["projection-converter", "coordinate-converter", "batch-coordinate-converter", "coordinate-picker"],
+  buffer: ["geometry-tools", "geojson-editor", "geojson-viewer", "distance-calculator"],
+  "geojson-viewer": ["geojson-formatter", "geojson-editor", "shapefile-viewer", "geojson-export"],
+  "shapefile-viewer": ["geojson-viewer", "geojson-export", "kml-to-geojson", "geojson-formatter"],
+  "kml-to-geojson": ["geojson-export", "gpx-to-geojson", "geojson-viewer", "shapefile-viewer"],
+  "gpx-to-geojson": ["kml-to-geojson", "geojson-export", "geojson-viewer", "distance-calculator"],
+  "batch-coordinate-converter": ["coordinate-converter", "csv-to-geojson", "projection-converter", "utm-converter"],
+  "wkt-converter": ["geojson-formatter", "geojson-viewer", "geometry-tools", "geojson-editor"],
+  "topojson-to-geojson": ["geojson-viewer", "geojson-formatter", "shapefile-viewer", "geojson-export"],
+  "csv-to-geojson": ["batch-coordinate-converter", "geojson-viewer", "geojson-export", "coordinate-converter"],
+  "geojson-export": ["kml-to-geojson", "gpx-to-geojson", "csv-to-geojson", "geojson-viewer"],
+  "coordinate-picker": ["coordinate-converter", "distance-calculator", "geojson-editor", "area-calculator"],
+  "geojson-formatter": ["geojson-viewer", "wkt-converter", "geojson-editor", "geometry-tools"],
+  "geometry-tools": ["buffer", "area-calculator", "geojson-editor", "geojson-formatter"],
+  "projection-converter": ["utm-converter", "coordinate-converter", "batch-coordinate-converter", "coordinate-picker"],
+  "geojson-editor": ["geojson-viewer", "geometry-tools", "geojson-export", "area-calculator"],
+};
+
+export function getRelatedTools(slug: string, limit = 4): Tool[] {
+  const self = getTool(slug);
+  const picked = (relatedMap[slug] ?? [])
+    .map((s) => getTool(s))
+    .filter((t): t is Tool => !!t && t.status === "live");
+  if (self) {
+    for (const t of tools) {
+      if (picked.length >= limit) break;
+      if (t.slug !== slug && t.status === "live" && t.category === self.category && !picked.includes(t)) picked.push(t);
+    }
+  }
+  return picked.slice(0, limit);
+}
+
 export function getTool(slug: string): Tool | undefined {
   return tools.find((t) => t.slug === slug);
 }

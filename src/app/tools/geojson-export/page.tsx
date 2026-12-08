@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { GeoJsonExport } from "@/components/tools/GeoJsonExport";
 
 const title = "GeoJSON 转 KML / GPX / CSV";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
 };
 
-const faqs = [
+const faqs: Faq[] = [
   {
     q: "KML、GPX、CSV 有什么区别？",
     a: "KML 是 Google Earth 的标记语言，适合在地图软件中可视化；GPX 是 GPS 轨迹标准，常用于运动记录与导航设备；CSV 是纯表格，方便在 Excel 中查看与二次处理。三者适用场景不同。",
@@ -29,62 +29,21 @@ const faqs = [
   },
 ];
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
-
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "首页", item: "/" },
-    { "@type": "ListItem", position: 2, name: "格式转换", item: "/#convert" },
-    { "@type": "ListItem", position: 3, name: title },
-  ],
-};
-
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <nav className="flex items-center gap-1.5 text-sm text-slate-500">
-        <Link href="/" className="transition hover:text-brand-600">首页</Link>
-        <span>/</span>
-        <Link href="/#convert" className="transition hover:text-brand-600">格式转换</Link>
-        <span>/</span>
-        <span className="text-slate-700">{title}</span>
-      </nav>
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
-      </header>
-      <div className="card">
-        <GeoJsonExport />
-      </div>
-      <section className="prose-custom space-y-4 text-sm leading-relaxed text-slate-600">
-        <h2 className="text-lg font-semibold text-slate-900">使用说明</h2>
-        <p>在左侧粘贴或上传 GeoJSON，选择输出格式（KML / GPX / CSV），右侧实时生成结果，点击下载即可保存。</p>
-        <p>常见场景：将采集的 GeoJSON 点数据导出为 CSV 做统计分析；将面数据导出为 KML 在 Google Earth 中展示；将轨迹导出为 GPX 导入导航或运动 App。</p>
-      </section>
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">常见问题</h2>
-        <div className="space-y-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="group rounded-lg border border-slate-200 bg-white p-4">
-              <summary className="cursor-pointer list-none font-medium text-slate-800 marker:hidden">
-                <span className="inline-flex w-full items-center justify-between">
-                  {f.q}
-                  <span className="ml-2 text-slate-400 transition group-open:rotate-180">⌄</span>
-                </span>
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </div>
+    <ToolPageLayout
+      slug="geojson-export"
+      title={title}
+      description={description}
+      faqs={faqs}
+      guide={
+        <>
+          <p>在左侧粘贴或上传 GeoJSON，选择输出格式（KML / GPX / CSV），右侧实时生成结果，点击下载即可保存。</p>
+          <p>常见场景：将采集的 GeoJSON 点数据导出为 CSV 做统计分析；将面数据导出为 KML 在 Google Earth 中展示；将轨迹导出为 GPX 导入导航或运动 App。</p>
+        </>
+      }
+    >
+      <GeoJsonExport />
+    </ToolPageLayout>
   );
 }

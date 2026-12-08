@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { TopoJsonToGeoJson } from "@/components/tools/TopoJsonToGeoJson";
 
 const title = "TopoJSON 转 GeoJSON";
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-const faqs = [
+const faqs: Faq[] = [
   {
     q: "什么是 TopoJSON？",
     a: "TopoJSON 是 GeoJSON 的一种扩展编码格式，它通过共享线段（arc）来表示地理几何，相邻多边形共用边界只存储一次，从而显著减小文件体积。它由 D3.js 作者 Mike Bostock 提出，常用于 Web 地图的矢量数据传输。",
@@ -43,91 +43,30 @@ const faqs = [
   },
 ];
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "首页", item: "/" },
-    { "@type": "ListItem", position: 2, name: "格式转换", item: "/#convert" },
-    { "@type": "ListItem", position: 3, name: title },
-  ],
-};
-
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-
-      {/* 面包屑 */}
-      <nav className="flex items-center gap-1.5 text-sm text-slate-500">
-        <Link href="/" className="transition hover:text-brand-600">首页</Link>
-        <span>/</span>
-        <Link href="/#convert" className="transition hover:text-brand-600">格式转换</Link>
-        <span>/</span>
-        <span className="text-slate-700">{title}</span>
-      </nav>
-
-      {/* 标题 */}
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
-      </header>
-
-      {/* 工具主体 */}
-      <div className="card">
-        <TopoJsonToGeoJson />
-      </div>
-
-      {/* 说明 */}
-      <section className="prose-custom space-y-4 text-sm leading-relaxed text-slate-600">
-        <h2 className="text-lg font-semibold text-slate-900">使用说明</h2>
-        <p>
-          在「粘贴 TopoJSON」标签页直接粘贴 TopoJSON 文本，或在「上传文件」标签页选择
-          <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.topojson</code> / 
-          <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.json</code>
-          文件，点击「转换为 GeoJSON」即可。转换完成后可在地图上预览几何图形，查看格式化后的 GeoJSON 文本，并一键复制或下载。
-        </p>
-        <p>
-          当 TopoJSON 包含多个对象（objects）时，工具会自动转换第一个对象并显示下拉选择器，方便你切换查看不同对象。所有解析与转换均使用
-          <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">topojson-client</code>
-          在你的浏览器端完成，数据不会上传到任何服务器。
-        </p>
-      </section>
-
-      {/* FAQ */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">常见问题</h2>
-        <div className="space-y-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="group rounded-lg border border-slate-200 bg-white p-4">
-              <summary className="cursor-pointer list-none font-medium text-slate-800 marker:hidden">
-                <span className="inline-flex items-center justify-between w-full">
-                  {f.q}
-                  <span className="ml-2 text-slate-400 transition group-open:rotate-180">⌄</span>
-                </span>
-              </summary>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </div>
+    <ToolPageLayout
+      slug="topojson-to-geojson"
+      title={title}
+      description={description}
+      faqs={faqs}
+      guide={
+        <>
+          <p>
+            在「粘贴 TopoJSON」标签页直接粘贴 TopoJSON 文本，或在「上传文件」标签页选择
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.topojson</code> / 
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">.json</code>
+            文件，点击「转换为 GeoJSON」即可。转换完成后可在地图上预览几何图形，查看格式化后的 GeoJSON 文本，并一键复制或下载。
+          </p>
+          <p>
+            当 TopoJSON 包含多个对象（objects）时，工具会自动转换第一个对象并显示下拉选择器，方便你切换查看不同对象。所有解析与转换均使用
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">topojson-client</code>
+            在你的浏览器端完成，数据不会上传到任何服务器。
+          </p>
+        </>
+      }
+    >
+      <TopoJsonToGeoJson />
+    </ToolPageLayout>
   );
 }
