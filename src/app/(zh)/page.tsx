@@ -57,7 +57,7 @@ export default function Home() {
           <ToolSearch
             items={tools
               .filter((t) => t.status === "live")
-              .map(({ slug, title, description, keywords }) => ({ slug, title, description, keywords }))}
+              .map(({ slug, title, description, keywords, href }) => ({ slug, title, description, keywords, href }))}
           />
 
           {/* 高频快捷入口 */}

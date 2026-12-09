@@ -65,7 +65,7 @@ export default function EnHome() {
           <ToolSearch
             items={tools
               .filter((t) => t.status === "live")
-              .map(({ slug }) => ({ slug, ...toolsEn[slug] }))}
+              .map(({ slug, href }) => ({ slug, href, ...toolsEn[slug] }))}
           />
 
           <div className="mt-4 flex flex-wrap gap-2">

@@ -14,6 +14,7 @@ import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { ShareButton } from "@/components/ShareButton";
 import { readHashState } from "@/lib/share";
 import { useT } from "@/components/LangProvider";
+import { loadMaplibre } from "@/lib/maplibre";
 
 type Mode = "distance" | "area";
 type Pt = { lng: number; lat: number };
@@ -123,7 +124,7 @@ export function MapMeasure() {
     if (!containerRef.current) return;
     let cancelled = false;
     (async () => {
-      const maplibregl = await import("maplibre-gl");
+      const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       libRef.current = maplibregl;
 

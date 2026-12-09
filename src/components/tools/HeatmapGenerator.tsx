@@ -11,6 +11,7 @@ import { basemapStyleFor, type BasemapId } from "@/lib/basemap";
 import { wgs84ToGcj02 } from "@/lib/coord/transform";
 import { readFileAsText, downloadText } from "@/lib/geo";
 import { useT } from "@/components/LangProvider";
+import { loadMaplibre } from "@/lib/maplibre";
 
 const copy = {
   zh: {
@@ -204,7 +205,7 @@ export function HeatmapGenerator() {
     if (!containerRef.current) return;
     let cancelled = false;
     (async () => {
-      const maplibregl = await import("maplibre-gl");
+      const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       const map = new maplibregl.Map({
         container: containerRef.current,

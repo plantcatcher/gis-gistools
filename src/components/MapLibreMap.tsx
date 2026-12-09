@@ -7,6 +7,7 @@ import type { GeoJSONSource, RasterTileSource } from "maplibre-gl";
 import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
 import { transformGeoJSON } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
+import { loadMaplibre } from "@/lib/maplibre";
 
 export type MapProps = {
   geojson: FeatureCollection | null;
@@ -96,7 +97,7 @@ export function MapLibreMap({ geojson, className }: MapProps) {
     let cancelled = false;
 
     (async () => {
-      const maplibregl = await import("maplibre-gl");
+      const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       libRef.current = maplibregl;
 

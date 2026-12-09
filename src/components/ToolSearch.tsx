@@ -8,7 +8,7 @@ import type { Tool } from "@/lib/tools";
 import { useLang, useT } from "@/components/LangProvider";
 import { pathPrefix } from "@/lib/i18n";
 
-type Item = Pick<Tool, "slug" | "title" | "description" | "keywords">;
+type Item = Pick<Tool, "slug" | "title" | "description" | "keywords" | "href">;
 
 const copy = {
   zh: {
@@ -58,9 +58,9 @@ export function ToolSearch({ items }: { items: Item[] }) {
       .map((r) => r.it);
   }, [items, query]);
 
-  const go = (slug: string) => {
+  const go = (item: Item) => {
     setOpen(false);
-    router.push(`${pathPrefix(lang)}/tools/${slug}/`);
+    router.push(item.href ?? `${pathPrefix(lang)}/tools/${item.slug}/`);
   };
 
   return (
@@ -70,7 +70,7 @@ export function ToolSearch({ items }: { items: Item[] }) {
       onSubmit={(e) => {
         e.preventDefault();
         const hit = results[active] ?? results[0];
-        if (hit) go(hit.slug);
+        if (hit) go(hit);
       }}
     >
       <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-white transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
@@ -115,7 +115,7 @@ export function ToolSearch({ items }: { items: Item[] }) {
                 <button
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => go(r.slug)}
+                  onClick={() => go(r)}
                   onMouseEnter={() => setActive(i)}
                   className={`block w-full px-4 py-2.5 text-left transition ${i === active ? "bg-brand-50" : ""}`}
                 >

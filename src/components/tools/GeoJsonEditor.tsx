@@ -11,6 +11,7 @@ import {
   readFileAsText,
   geometryStats,
 } from "@/lib/geo";
+import { loadMaplibre } from "@/lib/maplibre";
 import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
 import { transformGeoJSON, gcj02ToWgs84 } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
@@ -274,7 +275,7 @@ export function GeoJsonEditor() {
     let cancelled = false;
 
     (async () => {
-      const maplibregl = await import("maplibre-gl");
+      const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       const map = new maplibregl.Map({
         container: containerRef.current,

@@ -38,7 +38,7 @@ const categoryConfig: Record<ToolCategory, { color: string; bg: string; border: 
 export function ToolCard({ tool }: { tool: ToolCardData }) {
   const lang = useLang();
   const live = tool.live;
-  const href = live ? `${pathPrefix(lang)}/tools/${tool.slug}/` : undefined;
+  const href = live ? (tool.href ?? `${pathPrefix(lang)}/tools/${tool.slug}/`) : undefined;
   const config = categoryConfig[tool.category];
 
   const inner = (

@@ -32,13 +32,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
       alternates: langAlt(`/category/${cat}/`),
     })),
-    ...liveTools.map((t) => ({
-      url: absUrl(`/tools/${t.slug}/`),
-      lastModified: siteUpdated,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-      alternates: langAlt(`/tools/${t.slug}/`),
-    })),
+    ...liveTools
+      .filter((t) => !t.href)
+      .map((t) => ({
+        url: absUrl(`/tools/${t.slug}/`),
+        lastModified: siteUpdated,
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+        alternates: langAlt(`/tools/${t.slug}/`),
+      })),
     { url: absUrl("/blog/"), lastModified: latestPost, changeFrequency: "weekly", priority: 0.7 },
     ...blogPosts.map((p) => ({
       url: absUrl(`/blog/${p.slug}/`),
@@ -65,12 +67,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
       alternates: langAlt(`/category/${cat}/`),
     })),
-    ...liveTools.map((t) => ({
-      url: en(`/tools/${t.slug}/`),
-      lastModified: siteUpdated,
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-      alternates: langAlt(`/tools/${t.slug}/`),
-    })),
+    ...liveTools
+      .filter((t) => !t.href)
+      .map((t) => ({
+        url: en(`/tools/${t.slug}/`),
+        lastModified: siteUpdated,
+        changeFrequency: "monthly" as const,
+        priority: 0.75,
+        alternates: langAlt(`/tools/${t.slug}/`),
+      })),
   ];
 }

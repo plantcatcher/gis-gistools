@@ -8,6 +8,8 @@ export type Tool = {
   category: ToolCategory;
   keywords: string[];
   status: "live" | "soon";
+  /** 非 /tools/{slug}/ 的独立页面（如行政区划边界 /boundaries/）；设置后卡片与搜索直接跳转该地址，且不生成 /tools/ 路由 */
+  href?: string;
 };
 
 export const categoryLabels: Record<ToolCategory, string> = {
@@ -201,6 +203,15 @@ export const tools: Tool[] = [
     category: "viewer",
     keywords: ["热力图生成器", "热力图制作", "在线热力图", "heatmap generator", "地图热力图", "经纬度热力图"],
     status: "live",
+  },
+  {
+    slug: "boundary-download",
+    title: "行政区划矢量边界下载",
+    description: "全国省、市、区县级行政区划边界在线预览与下载：GeoJSON（GCJ02 / WGS84）、Shapefile、KML，附面积周长查询。",
+    category: "viewer",
+    keywords: ["行政区划边界", "边界数据下载", "行政区划geojson", "省市县边界", "shapefile下载", "区划边界", "矢量边界", "行政边界"],
+    status: "live",
+    href: "/boundaries/",
   },
   {
     slug: "map-measure",

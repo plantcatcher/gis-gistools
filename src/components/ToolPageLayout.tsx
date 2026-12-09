@@ -181,7 +181,7 @@ export function ToolPageLayout({ slug, lang, title, description, faqs, guide, wi
                 return (
                   <Link
                     key={t.slug}
-                    href={`${p}/tools/${t.slug}/`}
+                    href={t.href ?? `${p}/tools/${t.slug}/`}
                     className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-brand-300"
                   >
                     <p className="text-sm font-medium text-slate-800">{text.title}</p>

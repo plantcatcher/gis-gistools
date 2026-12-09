@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
 import { wgs84ToGcj02, gcj02ToWgs84 } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
+import { loadMaplibre } from "@/lib/maplibre";
 
 // 底图瓦片坐标系 <-> 统一 WGS84 互转。
 // 内部所有坐标统一以 WGS84（物理真实位置）存储，仅在绘制/读取时
@@ -49,7 +50,7 @@ export function MapPicker({
     let cancelled = false;
 
     (async () => {
-      const maplibregl = await import("maplibre-gl");
+      const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       maplibreRef.current = maplibregl;
 

@@ -16,6 +16,8 @@ export type ToolCardData = {
   live: boolean;
   title: string;
   description: string;
+  /** 独立页面覆盖链接（如行政区划边界 /boundaries/） */
+  href?: string;
 };
 
 export const toolsEn: Record<string, ToolText> = {
@@ -173,6 +175,12 @@ export const toolsEn: Record<string, ToolText> = {
       "Measure distance and area by clicking on an interactive map: total length, perimeter and area in km, miles, mu, hectares or acres, with a share link that restores the measurement.",
     keywords: ["measure distance on map", "map measurement tool", "area measurement", "measure acreage online", "distance measuring tool"],
   },
+  "boundary-download": {
+    title: "China Boundary Data Download",
+    description:
+      "Preview and download China administrative boundaries (province / city / district): GeoJSON in GCJ02 or WGS84, Shapefile and KML, with area and perimeter stats.",
+    keywords: ["china boundary data", "administrative boundaries download", "china geojson", "province boundary shapefile", "district boundaries"],
+  },
 };
 
 /** 英文分类名与分类页文案 */
@@ -249,5 +257,6 @@ export function toolCardData(tool: Tool, lang: Lang): ToolCardData {
     live: tool.status === "live",
     title: text.title,
     description: text.description,
+    href: tool.href,
   };
 }
