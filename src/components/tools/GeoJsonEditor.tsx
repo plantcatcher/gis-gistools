@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Feature, FeatureCollection, GeoJSON } from "geojson";
-import type { Map as MlMap, GeoJSONSource, MapMouseEvent, RasterTileSource } from "maplibre-gl";
+import type { Map as MlMap, GeoJSONSource, MapMouseEvent } from "maplibre-gl";
 import {
   parseGeoJSON,
   stringifyGeoJSON,
@@ -12,7 +12,7 @@ import {
   geometryStats,
 } from "@/lib/geo";
 import { loadMaplibre } from "@/lib/maplibre";
-import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import { BASEMAPS, basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { transformGeoJSON, gcj02ToWgs84 } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { useLang, useT } from "@/components/LangProvider";
@@ -126,6 +126,9 @@ export function GeoJsonEditor() {
   const mapRef = useRef<MlMap | null>(null);
   const baseMapRef = useRef<BasemapId>("osm");
   const firstStyleRef = useRef(true);
+  // 编辑器图层就绪标记：load 只触发一次，期间瓦片仍在加载 loaded() 恒为 false，
+  // 更新效果一律以该标记为准，避免丢更新
+  const readyRef = useRef(false);
   const [baseMap, setBaseMap] = useState<BasemapId>("osm");
   baseMapRef.current = baseMap;
 
@@ -277,6 +280,7 @@ export function GeoJsonEditor() {
     (async () => {
       const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
+      const initialBasemap = baseMapRef.current;
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: basemapStyleFor(baseMapRef.current),
@@ -305,6 +309,9 @@ export function GeoJsonEditor() {
         map.addLayer({ id: "editor-draft-line", type: "line", source: "editor-draft", paint: { "line-color": "#10b981", "line-width": 2, "line-dasharray": [2, 2] } } as never);
         map.addLayer({ id: "editor-draft-fill", type: "fill", source: "editor-draft", paint: { "fill-color": "#10b981", "fill-opacity": 0.15 } } as never);
         map.addLayer({ id: "editor-draft-pts", type: "circle", source: "editor-draft-pts", paint: { "circle-radius": 4, "circle-color": "#10b981", "circle-stroke-color": "#fff", "circle-stroke-width": 1 } } as never);
+        readyRef.current = true;
+        // 加载期间已切换底图时（切换效果被跳过）在这里补齐
+        if (baseMapRef.current !== initialBasemap) swapBasemap(map, baseMapRef.current);
       });
 
       map.on("click", (e: MapMouseEvent) => {
@@ -349,16 +356,14 @@ export function GeoJsonEditor() {
 
   // 切换底图：仅换瓦片 + 重算已存要素贴合底图（state 仍为 WGS84）
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    // 先消费首次标记，避免挂载时地图未建好导致首次点击被吞
     if (firstStyleRef.current) {
       firstStyleRef.current = false;
       return;
     }
-    const baseSrc = map.getSource("base");
-    if (baseSrc && "setTiles" in baseSrc) {
-      (baseSrc as RasterTileSource).setTiles(BASEMAPS[baseMap].tiles);
-    }
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    swapBasemap(map, baseMap);
     const toCoord = BASEMAPS[baseMap].coord;
     const data = map.getSource("editor-data") as GeoJSONSource | undefined;
     data?.setData(transformGeoJSON({ type: "FeatureCollection", features: featuresRef.current }, toCoord));
@@ -379,7 +384,7 @@ export function GeoJsonEditor() {
   // 要素 / 选中 更新（按当前底图坐标系重算显示）
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.loaded()) return;
+    if (!map || !readyRef.current) return;
     const toCoord = BASEMAPS[baseMapRef.current].coord;
     const data = map.getSource("editor-data") as GeoJSONSource | undefined;
     data?.setData(transformGeoJSON({ type: "FeatureCollection", features }, toCoord));
@@ -398,7 +403,7 @@ export function GeoJsonEditor() {
   // 草图更新
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.loaded()) return;
+    if (!map || !readyRef.current) return;
     const pts = draft ? (cursor ? [...draft, cursor] : draft) : [];
     const draftGeom: FeatureCollection =
       pts.length > 0 && mode !== "select"

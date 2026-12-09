@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { AreaCalculator } from "@/components/tools/AreaCalculator";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["多边形面积", "球面面积", "地块面积", "经纬度面积", "地理面积计算", "亩计算", "面积换算"],
   alternates: alternatesFor("zh", "/tools/area-calculator/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/area-calculator/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

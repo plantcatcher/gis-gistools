@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { GeoJsonToShp } from "@/components/tools/GeoJsonToShp";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "GeoJSON在线转换",
   ],
   alternates: alternatesFor("zh", "/tools/geojson-to-shp/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/geojson-to-shp/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

@@ -11,6 +11,9 @@ export const siteConfig = {
   baiduAnalyticsId: "06f2397b2dd8d8c7dd52f049629faee6",
   // Google Analytics 4
   googleAnalyticsId: "G-NDHZ9BC1EZ",
+  // CARTO 底图 key，申请地址 https://carto.com/basemaps/apikey/ ；
+  // 留空时全球底图回退为 OSM 官方瓦片；建议在 CARTO 后台限制 referer 为本站域名
+  cartoBasemapKey: "cb1_5nhy_1_1e3fcf734954430bdf7737c6",
   // 外链
   links: {
     planetgis: { name: "星球小捕手", nameEn: "PlanetGIS", url: "https://planetgis.cn/" },

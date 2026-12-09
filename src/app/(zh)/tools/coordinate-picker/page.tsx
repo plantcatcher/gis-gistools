@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { CoordinatePicker } from "@/components/tools/CoordinatePicker";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["坐标拾取", "地图取点", "经纬度拾取", "地图坐标", "点击获取坐标", "WGS84拾取", "坐标拾取器"],
   alternates: alternatesFor("zh", "/tools/coordinate-picker/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/coordinate-picker/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

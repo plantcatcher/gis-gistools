@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { blogPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
+import { ogBase } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "技术博客",
@@ -9,10 +10,10 @@ export const metadata: Metadata = {
     "GIS 工具箱技术博客，深入讲解坐标转换、几何计算、GeoJSON、Shapefile、KML、WKT 等地理空间技术的原理与实践。",
   alternates: { canonical: "/blog/" },
   openGraph: {
+    ...ogBase("zh", "/blog/"),
     title: `技术博客 | ${siteConfig.name}`,
     description:
       "深入讲解坐标转换、几何计算、GeoJSON、Shapefile、KML、WKT 等地理空间技术的原理与实践。",
-    type: "website",
   },
 };
 

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry } from "geojson";
-import type { GeoJSONSource, RasterTileSource } from "maplibre-gl";
-import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import type { GeoJSONSource } from "maplibre-gl";
+import { BASEMAPS, basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { transformGeoJSON } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { loadMaplibre } from "@/lib/maplibre";
@@ -60,6 +60,9 @@ export function MapLibreMap({ geojson, className }: MapProps) {
   const dataRef = useRef<FeatureCollection | null>(geojson);
   const baseMapRef = useRef<BasemapId>("osm");
   const firstStyleRef = useRef(true);
+  // 样式与自定义图层就绪标记：load 只触发一次，瓦片未加载完时 loaded() 为 false，
+  // 期间到达的数据更新不能丢，统一由 load 回调兜底（读 dataRef）
+  const readyRef = useRef(false);
   const [baseMap, setBaseMap] = useState<BasemapId>("osm");
   baseMapRef.current = baseMap;
 
@@ -100,6 +103,7 @@ export function MapLibreMap({ geojson, className }: MapProps) {
       const maplibregl = await loadMaplibre();
       if (cancelled || !containerRef.current) return;
       libRef.current = maplibregl;
+      const initialBasemap = baseMapRef.current;
 
       const map = new maplibregl.Map({
         container: containerRef.current,
@@ -114,8 +118,8 @@ export function MapLibreMap({ geojson, className }: MapProps) {
       map.on("load", () => {
         if (!map || cancelled) return;
         const data = dataRef.current;
-        if (!data) return;
 
+        // 无论当前有没有数据都先挂 source/layer（空 FC 兜底），之后更新走 setData
         map.addSource("geojson-data", {
           type: "geojson",
           data: transformGeoJSON(data, BASEMAPS[baseMapRef.current].coord),
@@ -148,7 +152,13 @@ export function MapLibreMap({ geojson, className }: MapProps) {
           },
         });
 
-        fitToData(map);
+        readyRef.current = true;
+        // 加载期间用户可能已切换底图（切换效果因未就绪被跳过），这里补齐
+        if (baseMapRef.current !== initialBasemap) {
+          swapBasemap(map, baseMapRef.current);
+          applyData(map);
+        }
+        if (data) fitToData(map);
       });
     })();
 
@@ -164,38 +174,29 @@ export function MapLibreMap({ geojson, className }: MapProps) {
 
   // 切换底图：只换瓦片 + 按坐标系重算数据，保留视图位置
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    // 先消费首次标记：挂载时地图往往尚未创建（异步 init），
+    // 若先判空返回会把「首次点击」当成初始渲染吞掉
     if (firstStyleRef.current) {
       firstStyleRef.current = false;
       return;
     }
-    const src = map.getSource("base");
-    if (src && "setTiles" in src) {
-      (src as RasterTileSource).setTiles(BASEMAPS[baseMap].tiles);
-    }
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    swapBasemap(map, baseMap);
     applyData(map);
   }, [baseMap]);
 
-  // 数据更新
+  // 数据更新：未就绪时由 load 回调从 dataRef 拾取，不丢更新
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !geojson) return;
+    if (!map || !geojson || !readyRef.current) return;
 
-    const update = () => {
-      const src = map.getSource("geojson-data");
-      if (src && "setData" in src) {
-        (src as GeoJSONSource).setData(
-          transformGeoJSON(geojson, BASEMAPS[baseMapRef.current].coord)
-        );
-        fitToData(map);
-      }
-    };
-
-    if (map.loaded()) {
-      update();
-    } else {
-      map.once("load", update);
+    const src = map.getSource("geojson-data");
+    if (src && "setData" in src) {
+      (src as GeoJSONSource).setData(
+        transformGeoJSON(geojson, BASEMAPS[baseMapRef.current].coord)
+      );
+      fitToData(map);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geojson]);

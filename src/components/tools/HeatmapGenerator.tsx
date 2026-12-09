@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Feature } from "geojson";
 import type { GeoJSONSource } from "maplibre-gl";
-import { basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import { basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { wgs84ToGcj02 } from "@/lib/coord/transform";
 import { readFileAsText, downloadText } from "@/lib/geo";
 import { useT } from "@/components/LangProvider";
@@ -216,6 +216,7 @@ export function HeatmapGenerator() {
         preserveDrawingBuffer: true,
       } as unknown as ConstructorParameters<typeof maplibregl.Map>[0]);
       mapRef.current = map;
+      appliedBasemapRef.current = baseMapRef.current;
       map.addControl(new maplibregl.NavigationControl(), "top-right");
       map.on("load", () => {
         if (cancelled) return;
@@ -263,44 +264,16 @@ export function HeatmapGenerator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 底图切换：重建样式与图层
+  // 底图切换：只替换底图瓦片源，heat 覆盖层原地保留
+  // 记录地图当前实际加载的底图（创建时写入），加载期间切换过也能在就绪后补齐
+  const appliedBasemapRef = useRef<BasemapId | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    map.setStyle(basemapStyleFor(baseMap));
-    map.once("styledata", () => {
-      if (!map.getSource("heat")) {
-        map.addSource("heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({
-          id: "heat-layer",
-          type: "heatmap",
-          source: "heat",
-          paint: {
-            "heatmap-weight": ["interpolate", ["linear"], ["get", "weight"], 0, 0, 5, 1],
-            "heatmap-intensity": intensity,
-            "heatmap-radius": radius,
-            "heatmap-opacity": opacity,
-            "heatmap-color": [
-              "interpolate", ["linear"], ["heatmap-density"],
-              0, "rgba(33,102,172,0)",
-              0.2, "rgb(103,169,207)",
-              0.4, "rgb(209,229,240)",
-              0.6, "rgb(253,219,199)",
-              0.8, "rgb(239,138,98)",
-              1, "rgb(178,24,43)",
-            ],
-          },
-        });
-        map.addLayer({
-          id: "heat-points",
-          type: "circle",
-          source: "heat",
-          minzoom: 9,
-          paint: { "circle-radius": 2.5, "circle-color": "rgba(178,24,43,0.5)" },
-        });
-      }
-      syncRef.current(true);
-    });
+    if (appliedBasemapRef.current === baseMap) return;
+    appliedBasemapRef.current = baseMap;
+    swapBasemap(map, baseMap);
+    syncRef.current(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseMap, mapReady]);
 

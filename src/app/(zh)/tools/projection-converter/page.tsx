@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { ProjectionConverter } from "@/components/tools/ProjectionConverter";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["投影转换", "高斯-克吕格", "Web Mercator", "EPSG3857", "CGCS2000", "七参数基准变换", "布尔莎", "坐标投影"],
   alternates: alternatesFor("zh", "/tools/projection-converter/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/projection-converter/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

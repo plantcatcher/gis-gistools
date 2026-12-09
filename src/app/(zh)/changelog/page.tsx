@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { changelog, type ChangelogEntry } from "@/lib/changelog";
 import { siteConfig } from "@/lib/site";
+import { ogBase } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "更新日志",
@@ -9,10 +10,10 @@ export const metadata: Metadata = {
     "GIS 工具箱更新日志，记录每次版本更新的新功能、改进与修复，追踪产品演进历程。",
   alternates: { canonical: "/changelog/" },
   openGraph: {
+    ...ogBase("zh", "/changelog/"),
     title: `更新日志 | ${siteConfig.name}`,
     description:
       "记录每次版本更新的新功能、改进与修复，追踪产品演进历程。",
-    type: "website",
   },
 };
 

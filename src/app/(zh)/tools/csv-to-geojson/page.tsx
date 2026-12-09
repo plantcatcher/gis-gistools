@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { CsvToGeoJson } from "@/components/tools/CsvToGeoJson";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "CSV点数据转换",
   ],
   alternates: alternatesFor("zh", "/tools/csv-to-geojson/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/csv-to-geojson/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

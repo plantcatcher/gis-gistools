@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { CoordinateConverter } from "@/components/tools/CoordinateConverter";
 
@@ -22,11 +22,7 @@ export const metadata: Metadata = {
     "GPS坐标转换",
   ],
   alternates: alternatesFor("zh", "/tools/coordinate-converter/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/coordinate-converter/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

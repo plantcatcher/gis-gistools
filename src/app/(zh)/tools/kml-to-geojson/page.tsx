@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { KmlToGeoJson } from "@/components/tools/KmlToGeoJson";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "谷歌地球转GeoJSON",
   ],
   alternates: alternatesFor("zh", "/tools/kml-to-geojson/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/kml-to-geojson/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

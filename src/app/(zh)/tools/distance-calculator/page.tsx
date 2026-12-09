@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { DistanceCalculator } from "@/components/tools/DistanceCalculator";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["经纬度距离", "两点距离", "Haversine", "Vincenty", "球面距离", "地理距离计算", "坐标距离"],
   alternates: alternatesFor("zh", "/tools/distance-calculator/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/distance-calculator/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

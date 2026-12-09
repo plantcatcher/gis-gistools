@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { ReverseGeocode } from "@/components/tools/ReverseGeocode";
 
@@ -20,11 +20,7 @@ export const metadata: Metadata = {
     "坐标查地址",
   ],
   alternates: alternatesFor("zh", "/tools/reverse-geocode/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/reverse-geocode/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

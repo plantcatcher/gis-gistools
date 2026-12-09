@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { HeatmapGenerator } from "@/components/tools/HeatmapGenerator";
 
@@ -21,11 +21,7 @@ export const metadata: Metadata = {
     "经纬度热力图",
   ],
   alternates: alternatesFor("zh", "/tools/heatmap-generator/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/heatmap-generator/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

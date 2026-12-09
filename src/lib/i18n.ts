@@ -115,6 +115,25 @@ export const layoutCopy = {
   },
 } satisfies Record<Lang, Record<string, string>>;
 
+/** 站点默认 OG 图（public/og.png） */
+export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630 };
+
+/**
+ * openGraph 公共字段：Next 对页面级 openGraph 是浅合并，
+ * 页面一旦自己声明 openGraph 就会丢掉 siteName/locale/url/images，
+ * 所以每个页面都需要从这里展开公共字段再覆盖标题/描述。
+ * path 一律不含语言前缀（与 canonical 一致）。
+ */
+export function ogBase(lang: Lang, path: string) {
+  return {
+    type: "website" as const,
+    siteName: chrome[lang].siteName,
+    locale: lang === "en" ? "en_US" : "zh_CN",
+    url: urlFor(lang, path),
+    images: [OG_IMAGE],
+  };
+}
+
 /** 把「页面元数据」里常用的 canonical/openGraph 组装好 */
 export function pageMetadata(opts: {
   lang: Lang;
@@ -133,12 +152,10 @@ export function pageMetadata(opts: {
     ...(keywords && keywords.length ? { keywords } : {}),
     alternates: alternatesFor(lang, path),
     openGraph: {
+      ...ogBase(lang, path),
       type,
-      siteName,
-      locale: lang === "en" ? "en_US" : "zh_CN",
       title: `${title} | ${siteName}`,
       description,
-      url: urlFor(lang, path),
       ...(publishedTime ? { publishedTime } : {}),
     },
   };

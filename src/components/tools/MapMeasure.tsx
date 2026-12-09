@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Feature, Position } from "geojson";
 import type { GeoJSONSource } from "maplibre-gl";
-import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import { BASEMAPS, basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { wgs84ToGcj02, gcj02ToWgs84 } from "@/lib/coord/transform";
 import { haversine, sphericalArea, areaUnitFactors } from "@/lib/geo";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
@@ -136,6 +136,7 @@ export function MapMeasure() {
         doubleClickZoom: false,
       });
       mapRef.current = map;
+      appliedBasemapRef.current = baseMapRef.current;
       map.addControl(new maplibregl.NavigationControl(), "top-right");
 
       map.on("load", () => {
@@ -198,51 +199,16 @@ export function MapMeasure() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 切换底图：重建样式时保留 measure 源与图层
-  const firstStyleRef = useRef(true);
+  // 切换底图：只替换底图瓦片源，measure 覆盖层原地保留
+  // 记录地图当前实际加载的底图（创建时写入），加载期间切换过也能在就绪后补齐
+  const appliedBasemapRef = useRef<BasemapId | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    if (firstStyleRef.current) {
-      firstStyleRef.current = false;
-      return;
-    }
-    map.setStyle(basemapStyleFor(baseMap));
-    map.once("styledata", () => {
-      if (!map.getSource("measure")) {
-        map.addSource("measure", {
-          type: "geojson",
-          data: { type: "FeatureCollection", features: [] },
-        });
-        map.addLayer({
-          id: "measure-fill",
-          type: "fill",
-          source: "measure",
-          filter: ["==", ["geometry-type"], "Polygon"],
-          paint: { "fill-color": "#0891b2", "fill-opacity": 0.15 },
-        });
-        map.addLayer({
-          id: "measure-line",
-          type: "line",
-          source: "measure",
-          filter: ["in", ["geometry-type"], ["literal", ["LineString", "Polygon"]]],
-          paint: { "line-color": "#0891b2", "line-width": 2.5 },
-        });
-        map.addLayer({
-          id: "measure-points",
-          type: "circle",
-          source: "measure",
-          filter: ["==", ["geometry-type"], "Point"],
-          paint: {
-            "circle-radius": 4.5,
-            "circle-color": "#ffffff",
-            "circle-stroke-color": "#0891b2",
-            "circle-stroke-width": 2,
-          },
-        });
-        syncDataRef.current();
-      }
-    });
+    if (appliedBasemapRef.current === baseMap) return;
+    appliedBasemapRef.current = baseMap;
+    swapBasemap(map, baseMap);
+    syncDataRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseMap, mapReady]);
 

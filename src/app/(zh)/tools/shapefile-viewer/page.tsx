@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { ShapefileViewer } from "@/components/tools/ShapefileViewer";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "shp解析",
   ],
   alternates: alternatesFor("zh", "/tools/shapefile-viewer/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/shapefile-viewer/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

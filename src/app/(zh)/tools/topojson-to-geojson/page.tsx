@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { TopoJsonToGeoJson } from "@/components/tools/TopoJsonToGeoJson";
 
@@ -18,11 +18,7 @@ export const metadata: Metadata = {
     "TopoJSON在线转换",
   ],
   alternates: alternatesFor("zh", "/tools/topojson-to-geojson/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/topojson-to-geojson/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { MapMeasure } from "@/components/tools/MapMeasure";
 
@@ -21,11 +21,7 @@ export const metadata: Metadata = {
     "地图测量工具",
   ],
   alternates: alternatesFor("zh", "/tools/map-measure/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/map-measure/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

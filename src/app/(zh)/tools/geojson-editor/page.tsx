@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { GeoJsonEditor } from "@/components/tools/GeoJsonEditor";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["GeoJSON编辑器", "地图绘制", "GeoJSON绘制", "在线绘制点线面", "GeoJSON属性编辑", "地图标注"],
   alternates: alternatesFor("zh", "/tools/geojson-editor/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/geojson-editor/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

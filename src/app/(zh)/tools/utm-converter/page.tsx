@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { UtmConverter } from "@/components/tools/UtmConverter";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["UTM转换", "UTM坐标", "WGS84转UTM", "UTM转WGS84", "UTM投影", "横轴墨卡托", "easting northing"],
   alternates: alternatesFor("zh", "/tools/utm-converter/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/utm-converter/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { GeometryTools } from "@/components/tools/GeometryTools";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["几何运算", "质心计算", "凸包", "Douglas-Peucker简化", "几何合并", "GeoJSON运算", "GIS工具"],
   alternates: alternatesFor("zh", "/tools/geometry-tools/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/geometry-tools/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

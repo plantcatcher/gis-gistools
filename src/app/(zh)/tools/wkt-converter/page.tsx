@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { WktConverter } from "@/components/tools/WktConverter";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "WKT在线转换",
   ],
   alternates: alternatesFor("zh", "/tools/wkt-converter/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/wkt-converter/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { alternatesFor, chrome, urlFor } from "@/lib/i18n";
+import { alternatesFor, chrome, ogBase, urlFor } from "@/lib/i18n";
 import { categoryLabels, getLiveTools, type ToolCategory } from "@/lib/tools";
 import { categoryLabel, categoryMetaEn, toolCardData, toolText } from "@/lib/tools.i18n";
 import { ToolCard } from "@/components/ToolCard";
@@ -22,11 +22,9 @@ export function generateMetadata({ params }: { params: { cat: string } }): Metad
     keywords: meta.keywords,
     alternates: alternatesFor("en", `/category/${params.cat}/`),
     openGraph: {
+      ...ogBase("en", `/category/${params.cat}/`),
       title: `${meta.title} | ${chrome.en.siteName}`,
       description: meta.description,
-      type: "website",
-      locale: "en_US",
-      url: urlFor("en", `/category/${params.cat}/`),
     },
   };
 }

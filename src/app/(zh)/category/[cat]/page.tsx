@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { absUrl, siteConfig } from "@/lib/site";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { categoryLabels, categoryMeta, getLiveTools, getTool, type ToolCategory } from "@/lib/tools";
 import { blogPosts } from "@/lib/blog";
 import { ToolCard } from "@/components/ToolCard";
@@ -23,7 +23,7 @@ export function generateMetadata({ params }: { params: { cat: string } }): Metad
     description: meta.description,
     keywords: meta.keywords,
     alternates: alternatesFor("zh", `/category/${params.cat}/`),
-    openGraph: { title: `${meta.title} | ${siteConfig.name}`, description: meta.description, type: "website" },
+    openGraph: { ...ogBase("zh", `/category/${params.cat}/`), title: `${meta.title} | ${siteConfig.name}`, description: meta.description },
   };
 }
 

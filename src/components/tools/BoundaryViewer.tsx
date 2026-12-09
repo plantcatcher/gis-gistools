@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { GeoJSONSource } from "maplibre-gl";
-import { basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import { basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { gcj02ToWgs84, wgs84ToGcj02 } from "@/lib/coord/transform";
 import { sphericalArea, haversine } from "@/lib/geo";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
@@ -136,7 +136,7 @@ export function BoundaryViewer({ adcode, name }: { adcode: number; name: string 
   const [mapReady, setMapReady] = useState(false);
   const baseMapRef = useRef(baseMap);
   baseMapRef.current = baseMap;
-  // 记录地图当前实际加载的底图，避免重复 setStyle（重复重建会清空自定义图层且难以及时恢复）
+  // 记录地图当前实际加载的底图，避免重复 swapBasemap
   const loadedBasemapRef = useRef<BasemapId | null>(null);
 
   // 加载边界数据
@@ -173,8 +173,6 @@ export function BoundaryViewer({ adcode, name }: { adcode: number; name: string 
         zoom: 3,
       });
       mapRef.current = map;
-      // 调试钩子：方便排查图层/数据状态
-      (window as unknown as Record<string, unknown>).__boundaryMap = map;
       map.addControl(new maplibregl.NavigationControl(), "top-right");
       // 不依赖 load 事件（瓦片加载慢/失败时 load 可能迟迟不触发），
       // 用 styledata + 定时重试确保图层尽早挂上
@@ -229,42 +227,15 @@ export function BoundaryViewer({ adcode, name }: { adcode: number; name: string 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 底图切换：仅在底图真的变化时重建样式（styledata 在新样式未就绪时就会触发，
-  // 必须等 style.loaded() 后再加 source/layer，否则静默失败导致矢量不显示）
+  // 底图切换：只在底图真的变化时替换瓦片源（swapBasemap 原地换源，
+  // boundary 覆盖层与视图不受影响）
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
     if (loadedBasemapRef.current === baseMap) return;
     loadedBasemapRef.current = baseMap;
-    map.setStyle(basemapStyleFor(baseMap));
-    const restore = () => {
-      try {
-        if (!map.getSource("boundary")) {
-          map.addSource("boundary", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          map.addLayer({
-            id: "boundary-fill",
-            type: "fill",
-            source: "boundary",
-            paint: { "fill-color": "#0891b2", "fill-opacity": 0.2 },
-          });
-          map.addLayer({
-            id: "boundary-line",
-            type: "line",
-            source: "boundary",
-            paint: { "line-color": "#0e7490", "line-width": 3 },
-          });
-        }
-      } catch {
-        /* style 尚未就绪时忽略，idle 时会重试 */
-      }
-      syncRef.current();
-    };
-    map.once("idle", restore);
-    // 兜底：瓦片加载慢/失败时 idle 可能迟迟不触发，2 秒后强制恢复一次
-    const timer = setTimeout(() => {
-      if (!map.getSource("boundary")) restore();
-    }, 2000);
-    return () => clearTimeout(timer);
+    swapBasemap(map, baseMap);
+    syncRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseMap, mapReady]);
 

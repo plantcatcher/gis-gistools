@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { BASEMAPS, basemapStyleFor, type BasemapId } from "@/lib/basemap";
+import { BASEMAPS, basemapStyleFor, swapBasemap, type BasemapId } from "@/lib/basemap";
 import { wgs84ToGcj02, gcj02ToWgs84 } from "@/lib/coord/transform";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { loadMaplibre } from "@/lib/maplibre";
@@ -41,8 +41,10 @@ export function MapPicker({
   onPickRef.current = onPick;
   const baseMapRef = useRef(baseMap);
   baseMapRef.current = baseMap;
-  // 跳过首次 setStyle（创建时已用 baseMap）
+  // 跳过首次换底图（创建时已用 baseMap）
   const firstStyleRef = useRef(true);
+  // 样式就绪标记：isStyleLoaded() 在瓦片加载中也为 false，不能用来判断
+  const readyRef = useRef(false);
 
   // 创建地图
   useEffect(() => {
@@ -61,7 +63,13 @@ export function MapPicker({
         zoom: 4,
       });
       mapRef.current = map;
+      const initialBasemap = baseMapRef.current;
       map.addControl(new maplibregl.NavigationControl(), "top-right");
+      map.on("load", () => {
+        readyRef.current = true;
+        // 加载期间切换过底图则补齐
+        if (baseMapRef.current !== initialBasemap) swapBasemap(map, baseMapRef.current);
+      });
       map.on("click", (e) => {
         const { lng, lat } = e.lngLat;
         // 地图坐标即当前底图坐标系，转回 WGS84 回传
@@ -79,15 +87,16 @@ export function MapPicker({
     };
   }, []);
 
-  // 切换底图：运行时替换样式，保留视图
+  // 切换底图：只替换底图瓦片源，保留视图与 marker
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    // 先消费首次标记，避免挂载时地图未建好导致首次点击被吞
     if (firstStyleRef.current) {
       firstStyleRef.current = false;
       return;
     }
-    map.setStyle(basemapStyleFor(baseMap));
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    swapBasemap(map, baseMap);
   }, [baseMap]);
 
   // 标记定位：position(WGS84) -> 当前底图坐标系，切换底图自动重算

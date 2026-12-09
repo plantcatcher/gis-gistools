@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { GpxToGeoJson } from "@/components/tools/GpxToGeoJson";
 
@@ -19,11 +19,7 @@ export const metadata: Metadata = {
     "GPX viewer",
   ],
   alternates: alternatesFor("zh", "/tools/gpx-to-geojson/"),
-  openGraph: {
-    title: `${title} | GIS工具箱`,
-    description,
-    type: "website",
-  },
+  openGraph: { ...ogBase("zh", "/tools/gpx-to-geojson/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [

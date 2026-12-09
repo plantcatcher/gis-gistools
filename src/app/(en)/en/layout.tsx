@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "@/app/(zh)/globals.css";
-import { chrome, SITE_URL } from "@/lib/i18n";
+import { chrome, ogBase, SITE_URL } from "@/lib/i18n";
 import { SiteShell } from "@/components/SiteShell";
 import { LangProvider } from "@/components/LangProvider";
 
@@ -26,14 +26,13 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/en/`,
     languages: { "zh-CN": `${SITE_URL}/`, en: `${SITE_URL}/en/`, "x-default": `${SITE_URL}/` },
   },
+  icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: chrome.en.siteName,
+    ...ogBase("en", "/"),
     title: chrome.en.siteTitle,
     description: chrome.en.siteDescription,
-    url: `${SITE_URL}/en/`,
   },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,

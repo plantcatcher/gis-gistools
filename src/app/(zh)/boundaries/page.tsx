@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { boundaryNodes } from "@/lib/boundaries-data";
 import { siteConfig } from "@/lib/site";
+import { ogBase } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "行政区划边界数据下载",
@@ -17,9 +18,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/boundaries/" },
   openGraph: {
+    ...ogBase("zh", "/boundaries/"),
     title: `行政区划边界数据下载 | ${siteConfig.name}`,
     description: "全国省、市、区县级边界 GeoJSON / Shapefile / KML 免费下载，GCJ02 与 WGS84 双坐标系。",
-    type: "website",
   },
 };
 

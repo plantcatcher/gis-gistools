@@ -1,10 +1,27 @@
 import Link from "next/link";
 import { chrome, pathPrefix, type Lang } from "@/lib/i18n";
 import { LangSwitch } from "@/components/LangSwitch";
+import { MobileNav, type NavLink } from "@/components/MobileNav";
 
 export function Header({ lang }: { lang: Lang }) {
   const c = chrome[lang];
   const p = pathPrefix(lang);
+
+  // 导航链接：桌面与移动菜单共用一份
+  const links: NavLink[] = [
+    { href: `${p}/category/coord/`, label: c.nav.coord },
+    { href: `${p}/category/calc/`, label: c.nav.calc },
+    { href: `${p}/category/viewer/`, label: c.nav.viewer },
+    { href: `${p}/category/convert/`, label: c.nav.convert },
+    // 博客与更新日志只有中文内容，英文站不展示入口
+    ...(lang === "zh"
+      ? [
+          { href: "/boundaries/", label: c.nav.boundaries },
+          { href: "/blog/", label: c.nav.blog },
+          { href: "/changelog/", label: c.nav.changelog },
+        ]
+      : []),
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
@@ -33,21 +50,15 @@ export function Header({ lang }: { lang: Lang }) {
         </Link>
         <nav className="flex items-center gap-4 text-sm text-slate-600 sm:gap-6">
           <div className="hidden items-center gap-6 sm:flex">
-            <Link href={`${p}/category/coord/`} className="transition hover:text-brand-600">{c.nav.coord}</Link>
-            <Link href={`${p}/category/calc/`} className="transition hover:text-brand-600">{c.nav.calc}</Link>
-            <Link href={`${p}/category/viewer/`} className="transition hover:text-brand-600">{c.nav.viewer}</Link>
-            <Link href={`${p}/category/convert/`} className="transition hover:text-brand-600">{c.nav.convert}</Link>
-            {/* 博客与更新日志只有中文内容，英文站不展示入口 */}
-            {lang === "zh" && (
-              <>
-                <Link href="/boundaries/" className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
-                <Link href="/blog/" className="transition hover:text-brand-600">{c.nav.blog}</Link>
-                <Link href="/changelog/" className="transition hover:text-brand-600">{c.nav.changelog}</Link>
-              </>
-            )}
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="transition hover:text-brand-600">
+                {l.label}
+              </Link>
+            ))}
           </div>
           {/* 语言切换：保留当前页面 */}
           <LangSwitch lang={lang} />
+          <MobileNav links={links} lang={lang} />
         </nav>
       </div>
     </header>

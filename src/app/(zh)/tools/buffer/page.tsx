@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatesFor } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { ToolPageLayout, type Faq } from "@/components/ToolPageLayout";
 import { BufferTool } from "@/components/tools/BufferTool";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   keywords: ["缓冲区生成", "buffer", "地理缓冲", "Turf", "点缓冲", "线缓冲", "面缓冲", "GIS工具"],
   alternates: alternatesFor("zh", "/tools/buffer/"),
-  openGraph: { title: `${title} | GIS工具箱`, description, type: "website" },
+  openGraph: { ...ogBase("zh", "/tools/buffer/"), title: `${title} | GIS工具箱`, description },
 };
 
 const faqs: Faq[] = [
