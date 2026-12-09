@@ -77,6 +77,8 @@ export default function EnBoundaryPage({ params }: { params: { adcode: string } 
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/en/" className="transition hover:text-brand-600">Home</Link>
         <span>/</span>
+        <Link href="/en/category/download/" className="transition hover:text-brand-600">Downloads</Link>
+        <span>/</span>
         <Link href="/en/boundaries/" className="transition hover:text-brand-600">Boundaries</Link>
         {parentChain
           .filter((c) => c.a !== 100000)

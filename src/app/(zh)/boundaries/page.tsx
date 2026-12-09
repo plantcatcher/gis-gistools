@@ -42,6 +42,8 @@ export default function BoundariesIndex() {
       <nav className="flex items-center gap-1.5 text-sm text-slate-500">
         <Link href="/" className="transition hover:text-brand-600">首页</Link>
         <span>/</span>
+        <Link href="/category/download/" className="transition hover:text-brand-600">资料下载</Link>
+        <span>/</span>
         <span className="text-slate-700">行政区划边界</span>
       </nav>
 

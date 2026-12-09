@@ -77,6 +77,8 @@ export default function BoundaryPage({ params }: { params: { adcode: string } })
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/" className="transition hover:text-brand-600">首页</Link>
         <span>/</span>
+        <Link href="/category/download/" className="transition hover:text-brand-600">资料下载</Link>
+        <span>/</span>
         <Link href="/boundaries/" className="transition hover:text-brand-600">行政区划边界</Link>
         {parentChain
           .filter((c) => c.a !== 100000)
