@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { boundaryNodes } from "@/lib/boundaries-data";
 import { siteConfig } from "@/lib/site";
-import { ogBase } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "行政区划边界数据下载",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     "shapefile下载",
     "区划边界下载",
   ],
-  alternates: { canonical: "/boundaries/" },
+  alternates: alternatesFor("zh", "/boundaries/"),
   openGraph: {
     ...ogBase("zh", "/boundaries/"),
     title: `行政区划边界数据下载 | ${siteConfig.name}`,

@@ -5,6 +5,7 @@ import { absUrl } from "@/lib/site";
 import { urlFor } from "@/lib/i18n";
 import { categoryLabels, getLiveTools } from "@/lib/tools";
 import { blogPosts } from "@/lib/blog";
+import { blogPostsEn } from "@/lib/blog.en";
 import { changelog } from "@/lib/changelog";
 import { boundaryNodes } from "@/lib/boundaries-data";
 
@@ -76,5 +77,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.75,
         alternates: langAlt(`/tools/${t.slug}/`),
       })),
+    // English boundaries：索引页 + 全部区划页（与中文一一对应）
+    { url: en("/boundaries/"), lastModified: siteUpdated, changeFrequency: "monthly", priority: 0.75, alternates: langAlt("/boundaries/") },
+    ...boundaryNodes.map((n) => ({
+      url: en(`/boundaries/${n.a}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "yearly" as const,
+      priority: n.l === "province" ? 0.65 : n.l === "city" ? 0.55 : 0.45,
+      alternates: langAlt(`/boundaries/${n.a}/`),
+    })),
+    // English blog 与 changelog（与中文一一对应）
+    { url: en("/blog/"), lastModified: latestPost, changeFrequency: "weekly", priority: 0.65, alternates: langAlt("/blog/") },
+    ...blogPostsEn.map((p) => ({
+      url: en(`/blog/${p.slug}/`),
+      lastModified: p.date,
+      changeFrequency: "monthly" as const,
+      priority: 0.55,
+      alternates: langAlt(`/blog/${p.slug}/`),
+    })),
+    { url: en("/changelog/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.35, alternates: langAlt("/changelog/") },
   ];
 }

@@ -189,6 +189,7 @@ export const categoryLabelsEn: Record<ToolCategory, string> = {
   calc: "Geometry",
   viewer: "Viewers",
   convert: "Converters",
+  download: "Downloads",
 };
 
 export const categoryMetaEn: Record<ToolCategory, { title: string; description: string; intro: string; keywords: string[] }> = {
@@ -231,6 +232,14 @@ export const categoryMetaEn: Record<ToolCategory, { title: string; description: 
       "Every tool speaks its own format: Google Earth uses KML, GPS devices record GPX, databases store WKT and web maps prefer GeoJSON or TopoJSON. These converters move your data between them in one step, with a downloadable result.",
     keywords: ["KML to GeoJSON", "GPX to GeoJSON", "GeoJSON to KML", "WKT converter", "format converter", "GeoJSON editor"],
   },
+  download: {
+    title: "GIS Data Downloads",
+    description:
+      "Free GIS data downloads: China administrative boundaries at province, city and district level in GeoJSON (GCJ02 / WGS84), Shapefile and KML, with online preview before downloading.",
+    intro:
+      "Map visualization and spatial analysis often need a clean base dataset. This section offers ready-to-download GIS resources — currently China administrative boundaries at province, city and district level in GeoJSON (GCJ02 / WGS84), Shapefile and KML — with more data resources to come.",
+    keywords: ["GIS data download", "administrative boundaries download", "boundary data", "shapefile download", "geojson download"],
+  },
 };
 
 /** 按语言取工具文案 */
@@ -245,7 +254,7 @@ export function toolTitle(slug: string, lang: Lang): string {
 }
 
 export function categoryLabel(cat: ToolCategory, lang: Lang): string {
-  return lang === "en" ? categoryLabelsEn[cat] : { coord: "坐标转换", calc: "几何计算", viewer: "在线查看", convert: "格式转换" }[cat];
+  return lang === "en" ? categoryLabelsEn[cat] : { coord: "坐标转换", calc: "几何计算", viewer: "在线查看", convert: "格式转换", download: "资料下载" }[cat];
 }
 
 /** 传给客户端 ToolCard 的精简数据：只含当前语言文案，避免整份中文注册表被序列化 */

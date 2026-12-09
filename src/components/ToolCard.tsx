@@ -33,12 +33,19 @@ const categoryConfig: Record<ToolCategory, { color: string; bg: string; border: 
     border: "border-sky-500/20",
     icon: "M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4",
   },
+  download: {
+    color: "text-violet-300",
+    bg: "bg-violet-500/10",
+    border: "border-violet-500/20",
+    icon: "M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2",
+  },
 };
 
 export function ToolCard({ tool }: { tool: ToolCardData }) {
   const lang = useLang();
   const live = tool.live;
-  const href = live ? (tool.href ?? `${pathPrefix(lang)}/tools/${tool.slug}/`) : undefined;
+  // 独立页面覆盖链接（如行政区划边界）同样加语言前缀：英文站应落到 /en/boundaries/
+  const href = live ? (tool.href ? `${pathPrefix(lang)}${tool.href}` : `${pathPrefix(lang)}/tools/${tool.slug}/`) : undefined;
   const config = categoryConfig[tool.category];
 
   const inner = (

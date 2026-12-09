@@ -3,7 +3,7 @@ import Link from "next/link";
 import { blogPosts, getPost } from "@/lib/blog";
 import { Markdown } from "@/components/Markdown";
 import { absUrl, siteConfig } from "@/lib/site";
-import { ogBase } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 import { getTool } from "@/lib/tools";
 import { AdBanner, AdRails } from "@/components/ads/AdBanner";
 
@@ -26,7 +26,7 @@ export function generateMetadata({
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    alternates: { canonical: `/blog/${post.slug}/` },
+    alternates: alternatesFor("zh", `/blog/${post.slug}/`),
     openGraph: {
       ...ogBase("zh", `/blog/${post.slug}/`),
       title: `${post.title} | ${siteConfig.name}`,

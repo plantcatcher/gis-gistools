@@ -60,7 +60,8 @@ export function ToolSearch({ items }: { items: Item[] }) {
 
   const go = (item: Item) => {
     setOpen(false);
-    router.push(item.href ?? `${pathPrefix(lang)}/tools/${item.slug}/`);
+    // 独立页面覆盖链接（如行政区划边界）同样加语言前缀
+    router.push(item.href ? `${pathPrefix(lang)}${item.href}` : `${pathPrefix(lang)}/tools/${item.slug}/`);
   };
 
   return (

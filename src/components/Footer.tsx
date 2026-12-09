@@ -17,13 +17,10 @@ export function Footer({ lang }: { lang: Lang }) {
             <Link href={`${p}/category/calc/`} className="transition hover:text-brand-600">{c.nav.calc}</Link>
             <Link href={`${p}/category/viewer/`} className="transition hover:text-brand-600">{c.nav.viewer}</Link>
             <Link href={`${p}/category/convert/`} className="transition hover:text-brand-600">{c.nav.convert}</Link>
-            {lang === "zh" && (
-              <>
-                <Link href="/boundaries/" className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
-                <Link href="/blog/" className="transition hover:text-brand-600">{c.nav.blog}</Link>
-                <Link href="/changelog/" className="transition hover:text-brand-600">{c.nav.changelogLong}</Link>
-              </>
-            )}
+            <Link href={`${p}/category/download/`} className="transition hover:text-brand-600">{c.nav.download}</Link>
+            <Link href={`${p}/boundaries/`} className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
+            <Link href={`${p}/blog/`} className="transition hover:text-brand-600">{c.nav.blog}</Link>
+            <Link href={`${p}/changelog/`} className="transition hover:text-brand-600">{c.nav.changelogLong}</Link>
           </nav>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <a

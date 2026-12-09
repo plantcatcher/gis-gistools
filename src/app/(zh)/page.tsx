@@ -1,17 +1,16 @@
-import { tools, categoryLabels, type ToolCategory } from "@/lib/tools";
+import { tools, categoryLabels, categoryOrder, type ToolCategory } from "@/lib/tools";
 import Link from "next/link";
 import { ToolCard } from "@/components/ToolCard";
 import { toolCardData } from "@/lib/tools.i18n";
 import { ToolSearch } from "@/components/ToolSearch";
 import { AdBanner } from "@/components/ads/AdBanner";
 
-const categoryOrder: ToolCategory[] = ["coord", "calc", "viewer", "convert"];
-
 const categoryIntros: Record<ToolCategory, string> = {
   coord: "经纬度与坐标系互转，国内 WGS84 / GCJ02 / BD09 偏移转换的高频工具。",
   calc: "基于经纬度的几何量算：距离、面积、缓冲区，浏览器端实时计算。",
   viewer: "粘贴或上传文件即可在地图可视化，无需安装软件。",
   convert: "常见地理格式一键互转，结果可直接下载。",
+  download: "行政区划边界等 GIS 数据资料，在线预览后一键下载。",
 };
 
 const quickLinks = [
@@ -80,7 +79,7 @@ export default function Home() {
               <p className="text-xs text-slate-500">在线工具</p>
             </div>
             <div>
-              <p className="font-mono text-2xl font-bold text-slate-900">4</p>
+              <p className="font-mono text-2xl font-bold text-slate-900">{categoryOrder.length}</p>
               <p className="text-xs text-slate-500">工具分类</p>
             </div>
             <div>

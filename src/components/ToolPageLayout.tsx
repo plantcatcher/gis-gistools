@@ -8,6 +8,7 @@ import { siteConfig } from "@/lib/site";
 import { getRelatedTools, getTool } from "@/lib/tools";
 import { categoryLabel, toolText } from "@/lib/tools.i18n";
 import { blogPosts } from "@/lib/blog";
+import { blogPostsEn } from "@/lib/blog.en";
 import { AdBanner, AdRails } from "@/components/ads/AdBanner";
 import { AdNative } from "@/components/ads/AdNative";
 
@@ -62,7 +63,7 @@ export function ToolPageLayout({ slug, lang, title, description, faqs, guide, wi
   const path = `/tools/${slug}/`;
   const pageUrl = urlFor(lang, path);
   const relatedTools = getRelatedTools(slug);
-  const tutorials = blogPosts.filter((post) => post.toolSlug === slug);
+  const tutorials = (lang === "en" ? blogPostsEn : blogPosts).filter((post) => post.toolSlug === slug);
 
   const jsonLd = [
     {
@@ -131,15 +132,15 @@ export function ToolPageLayout({ slug, lang, title, description, faqs, guide, wi
           {guide}
         </section>
 
-        {/* 相关教程（仅中文站有中文教程） */}
-        {lang === "zh" && tutorials.length > 0 && (
+        {/* 相关教程（中英文博客均已覆盖） */}
+        {tutorials.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-slate-900">{copy.tutorials}</h2>
             <div className="space-y-2">
               {tutorials.map((post) => (
                 <Link
                   key={post.slug}
-                  href={`/blog/${post.slug}/`}
+                  href={`${p}/blog/${post.slug}/`}
                   className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-brand-300"
                 >
                   <p className="text-sm font-medium text-slate-800">{post.title}</p>
@@ -181,7 +182,7 @@ export function ToolPageLayout({ slug, lang, title, description, faqs, guide, wi
                 return (
                   <Link
                     key={t.slug}
-                    href={t.href ?? `${p}/tools/${t.slug}/`}
+                    href={t.href ? `${p}${t.href}` : `${p}/tools/${t.slug}/`}
                     className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-brand-300"
                   >
                     <p className="text-sm font-medium text-slate-800">{text.title}</p>

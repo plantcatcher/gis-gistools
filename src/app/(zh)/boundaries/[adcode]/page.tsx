@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { boundaryNodes, getBoundaryNode, breadcrumbNodes, childNodes } from "@/lib/boundaries-data";
 import { BoundaryViewer } from "@/components/tools/BoundaryViewer";
 import { absUrl } from "@/lib/site";
-import { ogBase } from "@/lib/i18n";
+import { alternatesFor, ogBase } from "@/lib/i18n";
 
 export const dynamic = "force-static";
 
@@ -42,7 +42,7 @@ export function generateMetadata({ params }: { params: { adcode: string } }): Me
       "行政区划边界下载",
       `${level}边界数据`,
     ],
-    alternates: { canonical: `/boundaries/${node.a}/` },
+    alternates: alternatesFor("zh", `/boundaries/${node.a}/`),
     openGraph: { ...ogBase("zh", `/boundaries/${node.a}/`), title: `${title} | GIS工具箱`, description },
   };
 }

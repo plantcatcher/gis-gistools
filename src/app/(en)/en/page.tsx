@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { tools, type ToolCategory } from "@/lib/tools";
+import { tools, categoryOrder } from "@/lib/tools";
 import { categoryLabel, categoryMetaEn, toolCardData, toolsEn } from "@/lib/tools.i18n";
 import { pageMetadata } from "@/lib/i18n";
 import { ToolCard } from "@/components/ToolCard";
@@ -23,8 +23,6 @@ export const metadata: Metadata = pageMetadata({
     "online GIS",
   ],
 });
-
-const categoryOrder: ToolCategory[] = ["coord", "calc", "viewer", "convert"];
 
 const quickLinks = [
   { label: "Coordinate converter", href: "/en/tools/coordinate-converter/" },
@@ -86,7 +84,7 @@ export default function EnHome() {
               <p className="text-xs text-slate-500">online tools</p>
             </div>
             <div>
-              <p className="font-mono text-2xl font-bold text-slate-900">4</p>
+              <p className="font-mono text-2xl font-bold text-slate-900">{categoryOrder.length}</p>
               <p className="text-xs text-slate-500">categories</p>
             </div>
             <div>

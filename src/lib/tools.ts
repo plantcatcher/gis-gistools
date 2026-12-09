@@ -1,5 +1,5 @@
 // 工具注册表（单一数据源：首页展示、sitemap、导航均依赖此数据）
-export type ToolCategory = "coord" | "calc" | "viewer" | "convert";
+export type ToolCategory = "coord" | "calc" | "viewer" | "convert" | "download";
 
 export type Tool = {
   slug: string;
@@ -17,7 +17,11 @@ export const categoryLabels: Record<ToolCategory, string> = {
   calc: "几何计算",
   viewer: "在线查看",
   convert: "格式转换",
+  download: "资料下载",
 };
+
+/** 首页与导航的分类展示顺序（新增分类时在此追加即可，无需改首页） */
+export const categoryOrder: ToolCategory[] = ["coord", "calc", "viewer", "convert", "download"];
 
 export const tools: Tool[] = [
   {
@@ -208,7 +212,7 @@ export const tools: Tool[] = [
     slug: "boundary-download",
     title: "行政区划矢量边界下载",
     description: "全国省、市、区县级行政区划边界在线预览与下载：GeoJSON（GCJ02 / WGS84）、Shapefile、KML，附面积周长查询。",
-    category: "viewer",
+    category: "download",
     keywords: ["行政区划边界", "边界数据下载", "行政区划geojson", "省市县边界", "shapefile下载", "区划边界", "矢量边界", "行政边界"],
     status: "live",
     href: "/boundaries/",
@@ -256,6 +260,14 @@ export const categoryMeta: Record<ToolCategory, { title: string; description: st
     intro:
       "不同软件和平台使用不同的地理数据格式：Google Earth 用 KML，运动轨迹用 GPX，数据库常用 WKT，前端可视化偏爱 GeoJSON / TopoJSON。这些工具帮你在常见格式之间一键互转，结果可直接下载。",
     keywords: ["KML转GeoJSON", "GPX转GeoJSON", "GeoJSON转KML", "WKT转换", "地理格式转换", "GeoJSON编辑"],
+  },
+  download: {
+    title: "GIS 资料与数据下载",
+    description:
+      "免费 GIS 资料下载：全国省、市、区县级行政区划矢量边界，GeoJSON（GCJ02 / WGS84）、Shapefile、KML 格式，在线预览后一键下载。",
+    intro:
+      "做地图可视化和空间分析常常缺一份干净的底图数据。这里提供可直接下载的 GIS 资料：目前收录全国省、市、区县三级行政区划矢量边界，支持 GeoJSON（GCJ02 / WGS84）、Shapefile、KML 格式，后续会持续补充更多数据资料。",
+    keywords: ["GIS数据下载", "行政区划边界下载", "边界数据", "shapefile下载", "geojson下载", "GIS资料"],
   },
 };
 
