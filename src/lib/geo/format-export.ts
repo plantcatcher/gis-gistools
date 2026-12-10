@@ -180,11 +180,22 @@ function csvCell(v: unknown): string {
 
 /** GeoJSON FeatureCollection → CSV 字符串（含 lng/lat、wkt 与属性列） */
 export function geojsonToCsv(fc: FeatureCollection): string {
+  // 固定列名；属性里若同名（如 OSM 的 id），改用 `<列名>_value`，避免表头重复
+  const reserved = ["id", "geometry_type", "lng", "lat", "wkt"];
   const propKeys = new Set<string>();
   fc.features.forEach((f) => {
     if (f.properties) Object.keys(f.properties).forEach((k) => propKeys.add(k));
   });
-  const headers = ["id", "geometry_type", "lng", "lat", "wkt", ...Array.from(propKeys)];
+  const nameOf = new Map<string, string>();
+  const used = new Set(reserved);
+  for (const k of Array.from(propKeys)) {
+    let name = reserved.includes(k) ? `${k}_value` : k;
+    while (used.has(name)) name = `${name}_`;
+    used.add(name);
+    nameOf.set(k, name);
+  }
+  const keys = Array.from(propKeys);
+  const headers = [...reserved, ...keys.map((k) => nameOf.get(k) as string)];
   const rows = fc.features.map((f: Feature, i) => {
     const g = f.geometry;
     const lng = g?.type === "Point" ? (g.coordinates as number[])[0] : "";
@@ -197,7 +208,7 @@ export function geojsonToCsv(fc: FeatureCollection): string {
       lng,
       lat,
       wkt,
-      ...Array.from(propKeys).map((k) => props[k]),
+      ...keys.map((k) => props[k]),
     ];
   });
   return [headers, ...rows].map((r) => r.map(csvCell).join(",")).join("\n");

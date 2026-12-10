@@ -9,6 +9,18 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: "1.10.0",
+    date: "2026-12-10",
+    type: "feature",
+    title: "阶段11：OpenStreetMap 分类数据下载",
+    items: [
+      "新增「OSM 数据下载」板块：按行政区划在线查询 OpenStreetMap 开源数据，覆盖道路网络、建筑轮廓、兴趣点 POI、公共交通、水系、土地利用、公园绿地七大类别",
+      "查询范围复用行政区划树（省 / 市 / 区县三级联动），浏览器直连 Overpass API 公共镜像（自动 failover），结果转 GeoJSON 后可下载 GeoJSON（WGS84 / GCJ02）、Shapefile、KML、CSV",
+      "按类别设置面积护栏：重型类别（建筑、道路）限区县级范围，避免公共服务超时；超范围引导下级区县或 Geofabrik 批量提取",
+      "生成「类别 × 省级 / 省会城市」约 470 个中英双语长尾落地页，数据为原生 WGS84 无偏移坐标，ODbL 协议署名自动附带",
+    ],
+  },
+  {
     version: "1.9.0",
     date: "2026-12-09",
     type: "feature",

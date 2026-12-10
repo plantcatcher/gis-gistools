@@ -181,6 +181,30 @@ export const toolsEn: Record<string, ToolText> = {
       "Preview and download China administrative boundaries (province / city / district): GeoJSON in GCJ02 or WGS84, Shapefile and KML, with area and perimeter stats.",
     keywords: ["china boundary data", "administrative boundaries download", "china geojson", "province boundary shapefile", "district boundaries"],
   },
+  "osm-data-download": {
+    title: "OSM Data Download (Roads / Buildings / POI)",
+    description:
+      "Query OpenStreetMap data by administrative region: roads, building footprints, POIs, water, land use and more, exported as GeoJSON / Shapefile / KML / CSV in native WGS84 coordinates.",
+    keywords: ["osm data download", "openstreetmap data", "poi download", "road network data", "building footprints", "overpass download"],
+  },
+  "osm-poi-download": {
+    title: "POI Data Download",
+    description:
+      "OpenStreetMap points of interest — restaurants, shops, hotels, schools, hospitals — queried by county-level region and exported as GeoJSON / Shapefile / CSV with names and category tags.",
+    keywords: ["poi data download", "points of interest", "osm poi", "poi geojson", "amenity data download"],
+  },
+  "osm-roads-download": {
+    title: "Road Network Data Download",
+    description:
+      "OpenStreetMap road network data from motorways to residential streets, with road class and names, queried by region and exported as GeoJSON / Shapefile.",
+    keywords: ["road network download", "roads geojson", "osm roads", "street network shapefile"],
+  },
+  "osm-buildings-download": {
+    title: "Building Footprint Data Download",
+    description:
+      "OpenStreetMap building footprint polygons with height and levels tags where available, queried by county-level region and exported as GeoJSON / Shapefile / KML.",
+    keywords: ["building footprints", "building data download", "osm buildings geojson", "building shapefile"],
+  },
 };
 
 /** 英文分类名与分类页文案 */
@@ -235,10 +259,10 @@ export const categoryMetaEn: Record<ToolCategory, { title: string; description: 
   download: {
     title: "GIS Data Downloads",
     description:
-      "Free GIS data downloads: China administrative boundaries at province, city and district level in GeoJSON (GCJ02 / WGS84), Shapefile and KML, with online preview before downloading.",
+      "Free GIS data downloads: China administrative boundaries at province, city and district level, plus OpenStreetMap data (roads, building footprints, POIs, water, land use and more) in GeoJSON / Shapefile / KML / CSV, queried and previewed online before downloading.",
     intro:
-      "Map visualization and spatial analysis often need a clean base dataset. This section offers ready-to-download GIS resources — currently China administrative boundaries at province, city and district level in GeoJSON (GCJ02 / WGS84), Shapefile and KML — with more data resources to come.",
-    keywords: ["GIS data download", "administrative boundaries download", "boundary data", "shapefile download", "geojson download"],
+      "Map visualization and spatial analysis often need a clean base dataset. This section offers ready-to-download GIS resources: China administrative boundaries at province, city and district level in GeoJSON / Shapefile / KML, and OpenStreetMap crowdsourced data — query roads, building footprints, points of interest, public transit, water features, land use and parks by administrative region, in native WGS84 coordinates, exported as GeoJSON / Shapefile / KML / CSV.",
+    keywords: ["GIS data download", "administrative boundaries download", "osm data download", "poi download", "shapefile download", "geojson download"],
   },
 };
 

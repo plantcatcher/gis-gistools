@@ -19,6 +19,7 @@ export function Footer({ lang }: { lang: Lang }) {
             <Link href={`${p}/category/convert/`} className="transition hover:text-brand-600">{c.nav.convert}</Link>
             <Link href={`${p}/category/download/`} className="transition hover:text-brand-600">{c.nav.download}</Link>
             <Link href={`${p}/boundaries/`} className="transition hover:text-brand-600">{c.nav.boundaries}</Link>
+            <Link href={`${p}/osm-data/`} className="transition hover:text-brand-600">{lang === "en" ? "OSM Data" : "OSM 数据"}</Link>
             <Link href={`${p}/blog/`} className="transition hover:text-brand-600">{c.nav.blog}</Link>
             <Link href={`${p}/changelog/`} className="transition hover:text-brand-600">{c.nav.changelogLong}</Link>
           </nav>

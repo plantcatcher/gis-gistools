@@ -218,6 +218,42 @@ export const tools: Tool[] = [
     href: "/boundaries/",
   },
   {
+    slug: "osm-data-download",
+    title: "OSM 数据下载（道路/建筑/POI）",
+    description: "按行政区划在线查询 OpenStreetMap 开源数据：道路、建筑轮廓、POI、水系、土地利用等七类，下载 GeoJSON / Shapefile / KML / CSV，WGS84 无偏移坐标。",
+    category: "download",
+    keywords: ["OSM数据下载", "OpenStreetMap数据", "POI数据下载", "道路数据下载", "建筑轮廓数据", "overpass下载", "开源地图数据"],
+    status: "live",
+    href: "/osm-data/",
+  },
+  {
+    slug: "osm-poi-download",
+    title: "POI 兴趣点数据下载",
+    description: "餐饮、商店、酒店、学校、医院等 OpenStreetMap 兴趣点数据，按区县在线查询，导出 GeoJSON / Shapefile / CSV，含名称与分类标签。",
+    category: "download",
+    keywords: ["POI数据下载", "兴趣点数据", "poi geojson", "osm poi", "商铺数据", "POI导出"],
+    status: "live",
+    href: "/osm-data/poi/",
+  },
+  {
+    slug: "osm-roads-download",
+    title: "道路网络数据下载",
+    description: "OpenStreetMap 道路线网数据：高速、国道、主干道到街巷，含道路等级与名称，按区域在线查询导出 GeoJSON / Shapefile。",
+    category: "download",
+    keywords: ["道路数据下载", "路网数据", "道路geojson", "osm道路", "路网shapefile", "道路网络"],
+    status: "live",
+    href: "/osm-data/roads/",
+  },
+  {
+    slug: "osm-buildings-download",
+    title: "建筑轮廓数据下载",
+    description: "OpenStreetMap 建筑物 footprint 面数据，含高度、层数等标签，按区县在线查询导出 GeoJSON / Shapefile / KML。",
+    category: "download",
+    keywords: ["建筑轮廓数据", "建筑footprint", "建筑物数据下载", "building数据", "建筑geojson"],
+    status: "live",
+    href: "/osm-data/buildings/",
+  },
+  {
     slug: "map-measure",
     title: "地图测距测面",
     description: "在地图上连点测量距离、圈地测量面积与周长，支持千米/英里/亩/公顷换算与分享链接还原，双击结束测量。",
@@ -264,10 +300,10 @@ export const categoryMeta: Record<ToolCategory, { title: string; description: st
   download: {
     title: "GIS 资料与数据下载",
     description:
-      "免费 GIS 资料下载：全国省、市、区县级行政区划矢量边界，GeoJSON（GCJ02 / WGS84）、Shapefile、KML 格式，在线预览后一键下载。",
+      "免费 GIS 数据下载：全国省市区县行政区划矢量边界，以及 OpenStreetMap 开源数据（道路、建筑轮廓、POI 兴趣点、水系、土地利用等），GeoJSON / Shapefile / KML / CSV 格式，在线查询预览后一键下载。",
     intro:
-      "做地图可视化和空间分析常常缺一份干净的底图数据。这里提供可直接下载的 GIS 资料：目前收录全国省、市、区县三级行政区划矢量边界，支持 GeoJSON（GCJ02 / WGS84）、Shapefile、KML 格式，后续会持续补充更多数据资料。",
-    keywords: ["GIS数据下载", "行政区划边界下载", "边界数据", "shapefile下载", "geojson下载", "GIS资料"],
+      "做地图可视化和空间分析常常缺一份干净的数据。这里提供可直接下载的 GIS 资料：一是全国省、市、区县三级行政区划矢量边界（GeoJSON / Shapefile / KML，GCJ02 与 WGS84 双坐标系）；二是 OpenStreetMap 众包开源数据，按行政区划在线查询道路网络、建筑轮廓、兴趣点 POI、公共交通、水系、土地利用、公园绿地七大类别，原生 WGS84 无偏移坐标，导出 GeoJSON / Shapefile / KML / CSV。",
+    keywords: ["GIS数据下载", "行政区划边界下载", "OSM数据下载", "POI数据下载", "shapefile下载", "geojson下载", "GIS资料"],
   },
 };
 

@@ -8,6 +8,7 @@ import { blogPosts } from "@/lib/blog";
 import { blogPostsEn } from "@/lib/blog.en";
 import { changelog } from "@/lib/changelog";
 import { boundaryNodes } from "@/lib/boundaries-data";
+import { osmCategories, osmLandingAdcodes } from "@/lib/osm-data";
 
 export const dynamic = "force-static";
 
@@ -58,6 +59,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: n.l === "province" ? 0.7 : n.l === "city" ? 0.6 : 0.5,
     })),
+    // OSM 数据下载：索引页 + 类别页 + 类别×区域落地页
+    { url: absUrl("/osm-data/"), lastModified: siteUpdated, changeFrequency: "monthly", priority: 0.8, alternates: langAlt("/osm-data/") },
+    ...osmCategories.map((c) => ({
+      url: absUrl(`/osm-data/${c.slug}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+      alternates: langAlt(`/osm-data/${c.slug}/`),
+    })),
+    ...osmCategories.flatMap((c) =>
+      osmLandingAdcodes().map((a) => ({
+        url: absUrl(`/osm-data/${c.slug}/${a}/`),
+        lastModified: siteUpdated,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+        alternates: langAlt(`/osm-data/${c.slug}/${a}/`),
+      }))
+    ),
 
     // English
     { url: en("/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.95, alternates: langAlt("/") },
@@ -96,5 +115,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: langAlt(`/blog/${p.slug}/`),
     })),
     { url: en("/changelog/"), lastModified: siteUpdated, changeFrequency: "weekly", priority: 0.35, alternates: langAlt("/changelog/") },
+    // English OSM data pages
+    { url: en("/osm-data/"), lastModified: siteUpdated, changeFrequency: "monthly", priority: 0.75, alternates: langAlt("/osm-data/") },
+    ...osmCategories.map((c) => ({
+      url: en(`/osm-data/${c.slug}/`),
+      lastModified: siteUpdated,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: langAlt(`/osm-data/${c.slug}/`),
+    })),
+    ...osmCategories.flatMap((c) =>
+      osmLandingAdcodes().map((a) => ({
+        url: en(`/osm-data/${c.slug}/${a}/`),
+        lastModified: siteUpdated,
+        changeFrequency: "monthly" as const,
+        priority: 0.55,
+        alternates: langAlt(`/osm-data/${c.slug}/${a}/`),
+      }))
+    ),
   ];
 }

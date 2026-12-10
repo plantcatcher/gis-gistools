@@ -3,6 +3,18 @@ import type { ChangelogEntry } from "@/lib/changelog";
 
 export const changelogEn: ChangelogEntry[] = [
   {
+    version: "1.10.0",
+    date: "2026-12-10",
+    type: "feature",
+    title: "Phase 11: OpenStreetMap category data downloads",
+    items: [
+      "New “OSM Data Download” section: query OpenStreetMap data by administrative region across seven categories — road network, building footprints, points of interest, public transit, water features, land use and parks",
+      "Query regions reuse the administrative division tree (province / city / district cascading); the browser talks directly to public Overpass API mirrors with automatic failover, and results convert to GeoJSON downloadable as GeoJSON (WGS84 / GCJ02), Shapefile, KML or CSV",
+      "Per-category area guards: heavy categories (buildings, roads) are limited to county-level areas to avoid public service timeouts, with guidance towards subdivisions or Geofabrik bulk extracts",
+      "About 470 bilingual long-tail landing pages for “category × province / capital city” combinations; data is native WGS84 with no offset and carries ODbL attribution automatically",
+    ],
+  },
+  {
     version: "1.9.0",
     date: "2026-12-09",
     type: "feature",
